@@ -132,10 +132,10 @@ java {
 }
 
 tasks.named('jar', Jar) {
-    from('LICENSE', 'AI_DISCLOSURE.md', 'SOURCE_PROVENANCE.md')
+    from('LICENSE', 'SOURCE_PROVENANCE.md')
 }
 tasks.named('sourcesJar', Jar) {
-    from('LICENSE', 'AI_DISCLOSURE.md', 'SOURCE_PROVENANCE.md')
+    from('LICENSE', 'SOURCE_PROVENANCE.md')
 }
 
 publishing {
