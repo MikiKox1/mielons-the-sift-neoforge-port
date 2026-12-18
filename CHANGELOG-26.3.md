@@ -1,10 +1,6 @@
 # Changelog — Minecraft 26.3 (NeoForge)
 
-Released versions are listed **newest first**.
-
-## Port 2.0.5 — Minecraft 26.3
-
-A gameplay, compatibility and world-generation update to the unofficial NeoForge port of Mielon's The Sift, incorporating the creator's 2.0.4 and 2.0.5 improvements.
+## 2.0.5
 
 - **World generation:** Optimized cave geology, vegetation, landmark and biome lookups with reusable buffers, early exits and section filtering, preserving existing terrain data and the port's protected legacy-chunk behavior.
 - **Portals and Rifts:** Improved detecting the actual entrance and choosing a recorded emergency Rift anchor, retaining safe underground portal returns, matching portal frames, vehicle/passenger tickets and existing shader-aware rendering.
@@ -14,11 +10,9 @@ A gameplay, compatibility and world-generation update to the unofficial NeoForge
 - **Localization:** Added Ukrainian, Hong Kong Chinese and Traditional Chinese (Taiwan), refreshed Simplified Chinese and existing translations, and preserved the original contributor credits.
 - **Ichor glass:** Updated Ichor Glass and Ichor Glass Pane motion-tag entries for Minecraft 26.3.
 
-[Port 2.0.5 — Minecraft 26.3](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.5-mc26.3-neoforge)
+[Release 2.0.5](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.5-mc26.3-neoforge)
 
-## Port 2.0.3 — Minecraft 26.3
-
-A gameplay and visual update to the unofficial NeoForge port of Mielon's The Sift, incorporating the creator's 2.0.3 fixes.
+## 2.0.3
 
 - **Monarch Echo shaders:** Corrected the giant black polygons and stretched magenta/cyan artifacts with Iris shaderpacks. The Echo glow layer now uses Minecraft's native translucent emissive pass when shaders are active; normal Monarch, shaderless rendering, portals, clouds and other creatures are unchanged.
 - **New advancement:** Earn “Make it for Bedrock please” by looking at naturally generated bedrock in The Sift; an additional persistent record distinguishes blocks placed by players.
@@ -28,11 +22,9 @@ A gameplay and visual update to the unofficial NeoForge port of Mielon's The Sif
 - **Nester and Rift item:** More stable head rotation relative to the body; a descriptive yellow tooltip for the Rift item.
 - **Localization:** Revised Russian and Korean strings, added Simplified Chinese by kulisaiji, and supplied the new English/Polish advancement and tooltip text.
 
-[Port 2.0.3 — Minecraft 26.3](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.3-mc26.3-neoforge)
+[Release 2.0.3](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.3-mc26.3-neoforge)
 
-## Port 2.0.2 — Minecraft 26.3
-
-A gameplay, compatibility and world-generation update to the unofficial NeoForge port of Mielon's The Sift.
+## 2.0.2
 
 - **Siftslate crafting:** Added smelting and blasting recipes for Siftslate ores, matching recipe discoveries and updated Siftslate Growth materials.
 - **Portal and Rift travel:** Improved high-speed portal crossing, remembered Overworld/Sift return positions and safe underground arrivals, including passenger and vehicle travel.
@@ -41,11 +33,9 @@ A gameplay, compatibility and world-generation update to the unofficial NeoForge
 - **Visuals, creatures and sound:** Updated native portal presentation, Nester attack animation, Blub variants, Monarch audio and biome music behavior.
 - **Shader compatibility:** Maintained the eight-layer FLOW/ENDURE/THRIVE sky with Photon and Complementary, including depth-aware composition and cloud visibility appropriate to weather and rendering mode.
 
-[Port 2.0.2 — Minecraft 26.3](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.2-mc26.3-neoforge)
+[Release 2.0.2](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.2-mc26.3-neoforge)
 
-## Port 2.0.1 — Minecraft 26.3
-
-A major update to the unofficial NeoForge port of Mielon's The Sift, bringing the new 2.0.1 content and gameplay to Minecraft 26.3.
+## 2.0.1
 
 - **World and biomes:** Expanded The Sift to **11 biomes**, including Coral Meadow, Coral Forest, Organic Desert, Corrupted Sift and three underground cave biomes, with reworked caves, Ichor terraces, canyons and giant rib fossils.
 - **Tides and sky:** Added the **FLOW, ENDURE and THRIVE** phases with an animated eight-layer sky, changing weather and sleeping during Endure Tide or thunderstorms.
@@ -64,18 +54,16 @@ A major update to the unofficial NeoForge port of Mielon's The Sift, bringing th
 - **Visual compatibility:** Preserved the eight-layer Sift sky, Sonorous beams, portals and Ichor weather, with optional **Photon / Complementary** integrations via Iris/Sodium and native rendering without shaders.
 - **Optional integrations:** Retained Charoite enchanting and rerolls with matching **Easy Magic + Puzzles Lib**, plus optional LambDynamicLights and compatible shader mods.
 
-[Port 2.0.1 — Minecraft 26.3](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.1-mc26.3-neoforge)
+[Release 2.0.1](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.1-mc26.3-neoforge)
 
-## Port 1.1.2.1 — Minecraft 26.3
+## 1.1.2.1
 
 - Fixed Singer rendering artifacts with Sodium 0.9.3-beta.1 and Iris 1.11.7; the issue was not present with Sodium 0.9.3-alpha.1.
 - Fixed the Sift portal rendering.
 
-[Port 1.1.2.1 — Minecraft 26.3](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v1.1.2.1-mc26.3-neoforge)
+[Release 1.1.2.1](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v1.1.2.1-mc26.3-neoforge)
 
-## Port 1.1.2 — Minecraft 26.3
-
-The NeoForge 26.3 edition now includes Mielon's upstream 1.1.2 gameplay changes and 26.3-specific sky compatibility updates.
+## 1.1.2
 
 - Updated **Ichor Regeneration I** to detect contact with flowing fluid, cauldrons and fluid-containing blocks and refresh the effect without overriding stronger independent effects.
 - Updated **Dark Sniffer Sonic Sniff** with UUID-based per-wave target tracking and corrected saved player motion.
@@ -87,11 +75,9 @@ The NeoForge 26.3 edition now includes Mielon's upstream 1.1.2 gameplay changes 
 - The original animated sky also renders without shaders.
 - Preserved portal/Rift, Singer lighting, Sonorous beams, Ichor buckets, Charoite and optional Easy Magic integration from Port 1.1.1.
 
-[Port 1.1.2 — Minecraft 26.3](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v1.1.2-mc26.3-neoforge)
+[Release 1.1.2](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v1.1.2-mc26.3-neoforge)
 
-## Port 1.1.1 — Minecraft 26.3
-
-The first public NeoForge edition of Mielon's The Sift 1.1.1 for Minecraft 26.3.
+## 1.1.1
 
 - Adapted block and entity registration, world generation, dimension access, networking, fluid behavior and client rendering to NeoForge.
 - Preserved the original `the_sift` ID, 10 biomes, world structures, creatures, items, Siftite and Charoite progression, Rifts, sounds and advancements.
@@ -102,6 +88,6 @@ The first public NeoForge edition of Mielon's The Sift 1.1.1 for Minecraft 26.3.
 - Added optional **Easy Magic 26.3.0** Charoite integration while preserving vanilla enchanting; LambDynamicLights support remains optional.
 - Set the minimum NeoForge loader to **26.3.0.64-beta**, with no upper loader bound.
 
-[Port 1.1.1 — Minecraft 26.3](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v1.1.1-neoforge.2-community.3-fix.1)
+[Release 1.1.1](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v1.1.1-neoforge.2-community.3-fix.1)
 
 **Original mod:** Mielon (MIT). **Unofficial NeoForge port:** MikiKox1. See [README.md](README.md) for the current, version-specific dependencies and [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md) for credits.
