@@ -65,7 +65,6 @@ The **Sculkers' Lair** contains hostile guards, Royal Sculk and the Monarch Upgr
 The port adapts the original registries, entities, structures, world generation, fluids, crafting, advancement conditions, networking and client rendering to each target Minecraft version. Its version-specific implementations also include:
 
 - Ancient City portal-to-portal returns and paired Rift-to-Rift travel with safer underground return handling.
-- Sculkers' Lair structure data adapted to each target version's NBT format, including the older Minecraft 26.1.2 and 26.2 formats.
 - Eight-layer Sift sky and tide colors, Sonorous beams, Ichor weather, portal effects and shader-aware rendering for **Photon** and **Complementary** through compatible Iris/Sodium versions.
 - Target-specific NeoForge resource, sign, advancement and rendering adapters that preserve the original mechanics.
 
