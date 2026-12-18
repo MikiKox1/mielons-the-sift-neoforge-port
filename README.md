@@ -1,18 +1,20 @@
-# Mielon's The Sift — NeoForge Port
+# Mielon's The Sift 2.0.5 — NeoForge (Unofficial Port)
 
-Unofficial NeoForge port of [Mielon's The Sift](https://modrinth.com/mod/mielons-the-sift), maintained by MikiKox1. Explore a dimension of Ichor, ancient ruins and strange creatures. The current port is based on version 2.0.5 and uses the original `the_sift` mod ID.
+Explore The Sift, a dimension of Ichor, ancient ruins and strange creatures. The port uses the original `the_sift` mod ID.
 
-## Downloads
+**Original creator:** [Mielon](https://modrinth.com/mod/mielons-the-sift) · **Unofficial NeoForge port:** MikiKox1 · **License:** [MIT](LICENSE)
 
-| Minecraft | NeoForge minimum | GeckoLib minimum (5.x) | Easy Magic (optional) | Release | Source |
+## Downloads and requirements
+
+| Minecraft | Version | Minimum NeoForge | Java | Minimum GeckoLib | Links |
 | --- | --- | --- | --- | --- | --- |
-| 26.1.2 | 26.1.2.100 | 5.5.2 | 26.1.0 | [2.0.5](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.5-mc26.1.2-neoforge) | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.1.2) · [Changelog](CHANGELOG-26.1.2.md) |
-| 26.2 | 26.2.0.90 | 5.5.6 | 26.2.0 | [2.0.5](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.5-mc26.2-neoforge) | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.2) · [Changelog](CHANGELOG-26.2.md) |
-| 26.3 | 26.3.0.64-beta | 5.5.7 | 26.3.1 | [2.0.5](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.5-mc26.3-neoforge) | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.3) · [Changelog](CHANGELOG-26.3.md) |
+| **26.1.2** | **2.0.5** | 26.1.2.100 | 25 | 5.5.2 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.1.2) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.5-mc26.1.2-neoforge) |
+| **26.2** | **2.0.5** | 26.2.0.90 | 25 | 5.5.6 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.2) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.5-mc26.2-neoforge) |
+| **26.3** | **2.0.5** | 26.3.0.64-beta | 25 | 5.5.7 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.3) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.5-mc26.3-neoforge) |
 
-Requires Java 25, NeoForge and GeckoLib for your Minecraft version. Use only one version of The Sift at a time; don't install the original Fabric build alongside this port. Back up your world before upgrading from 1.x.
+Install GeckoLib 5.x for your exact Minecraft and NeoForge version. Do not combine this port with the original Fabric mod. Back up your world before upgrading from 1.x.
 
-## The Sift
+## Content
 
 - 11 biomes, including underground caves, Coral Meadow, Coral Forest, Organic Desert and Corrupted Sift.
 - Three tides (FLOW, ENDURE and THRIVE), an animated sky and changing weather. Sleep during Endure Tide or thunderstorms.
@@ -38,23 +40,34 @@ The correct melody opens the Reinforced Deepslate portal. The Sift uses 1:1 Over
 - Craft a Sifter Cap to avoid unprovoked Sifter attacks. Blubs eat Blubby Berries; Nuzzles can be dyed and sheared.
 - Find the Monarch Upgrade Smithing Template in the Sculkers' Lair. Complete the Monarch totem with a Sculkflower and use the boss's membrane to upgrade Elytra. Press jump while gliding to gain altitude.
 
-## Optional integrations
+## Compatibility
+
+Optional integrations:
 
 - **Iris / Sodium** — Photon v1.4 and Complementary Unbound/Reimagined r5.9.3 shader integration. The port also renders normally without shaders.
-- **Easy Magic + Puzzles Lib** — Charoite enchanting and Easy Magic's reroll behavior.
+- **Easy Magic + Puzzles Lib** — Charoite enchanting and Easy Magic's reroll behavior. Use Easy Magic 26.1.0 (MC 26.1.2), 26.2.0 (MC 26.2) or 26.3.1 (MC 26.3).
 - **LambDynamicLights** — dynamic lighting.
 
-Use versions compatible with your Minecraft and NeoForge installation. These mods are not bundled.
+Optional mods are not bundled. Use versions compatible with your Minecraft and NeoForge installation.
 
-## Building
+## Changelogs
 
-Check out the branch for your Minecraft version and run `./gradlew build` (Java 25). The JARs are generated in `build/libs/`.
+[26.1.2](CHANGELOG-26.1.2.md) · [26.2](CHANGELOG-26.2.md) · [26.3](CHANGELOG-26.3.md)
+
+## Build from source
+
+This branch targets Minecraft **26.3**. Use **Java 25** and run:
+
+```sh
+./gradlew build
+```
+
+On Windows use `gradlew.bat build`. The output is in `build/libs/`.
 
 ## Credits
 
-- Mielon — original mod.
-- MikiKox1 — unofficial NeoForge port.
+Mielon created the original mod and assets. The unofficial NeoForge port is maintained by MikiKox1.
 
-[Original mod on Modrinth](https://modrinth.com/mod/mielons-the-sift) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/mielons-the-sift) · [Earlier source snapshot](https://github.com/Arta48/Mielons-The-Sift)
+Original mod: [CurseForge](https://www.curseforge.com/minecraft/mc-mods/mielons-the-sift) · [Modrinth](https://modrinth.com/mod/mielons-the-sift) · [Earlier source snapshot](https://github.com/Arta48/Mielons-The-Sift).
 
-[Source and contributor credits](SOURCE_PROVENANCE.md) · [MIT License](LICENSE)
+See [LICENSE](LICENSE) and [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md) for contributor credits.
