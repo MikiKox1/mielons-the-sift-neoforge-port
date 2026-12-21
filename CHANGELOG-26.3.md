@@ -5,9 +5,8 @@
 - Added Argentine Spanish localization.
 - Weather in The Sift is now independent of the Overworld.
 - Rifts use matching 1:1 coordinates, remember their paired exits and choose safe arrival positions when an exit is missing. Return trips also handle unloaded chunks and passengers.
-- Updated Pitcher Pod and other vegetation placement to keep plants attached to their supporting blocks.
+- Fixed Pitcher Pod and other vegetation placement to keep plants attached to their supporting blocks.
 - Improved recovery of lost Siftite equipment and how landmarks are saved and found.
-- NeoForge biome modifiers from other mods can add or remove mob spawns in The Sift without replacing its native spawn tables.
 
 [Release 2.0.6](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.6-mc26.3-neoforge)
 
