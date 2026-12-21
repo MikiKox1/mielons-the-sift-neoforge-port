@@ -9,7 +9,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,9 +18,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(SimpleWaterloggedBlock.class)
 public interface IchorSimpleWaterloggedMixin {
    @Inject(method = "canPlaceLiquid", at = @At("HEAD"), cancellable = true)
-   private void theSift$canFill(LivingEntity user, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid, CallbackInfoReturnable<Boolean> cir) {
-      if (IchorWaterlogging.isIchor(fluid)) {
-         cir.setReturnValue(IchorWaterlogging.canFill(state));
+   private void theSift$canFill(LivingEntity user, BlockGetter level, BlockPos pos, BlockState state, FluidState fluid, CallbackInfoReturnable<Boolean> cir) {
+      if (IchorWaterlogging.isIchor(fluid.getType())) {
+         cir.setReturnValue(fluid.isSource() && IchorWaterlogging.canFill(state));
       }
    }
 

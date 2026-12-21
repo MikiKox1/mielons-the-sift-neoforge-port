@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,20 +29,20 @@ public abstract class SiftEnchantmentScreenMixin extends AbstractContainerScreen
       super(menu, inventory, title);
    }
 
-   @Inject(method = "containerTick", at = @At("TAIL"))
+   @Inject(method = "containerTick()V", at = @At("TAIL"))
    private void theSift$tickFuelIcon(CallbackInfo ci) {
       this.theSift$fuelIcon.tick(THE_SIFT$FUEL_ICONS);
    }
 
-   @Inject(method = "extractBackground", at = @At("TAIL"))
-   private void theSift$renderFuelIcon(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-      this.theSift$fuelIcon.extractRenderState(this.menu, graphics, partialTick, this.leftPos, this.topPos);
-   }
+   @Inject(method = "extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"))
+   private void theSift$renderFuelHint(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+      this.theSift$fuelIcon.extractRenderState(this.menu, graphics, this.leftPos, this.topPos);
 
-   @Inject(method = "extractRenderState", at = @At("TAIL"))
-   private void theSift$renderFuelTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
-      if (this.hoveredSlot != null && this.hoveredSlot.index == 1 && !this.hoveredSlot.hasItem()) {
-         graphics.setTooltipForNextFrame(this.font, Component.translatable("container.the_sift.enchanting_fuel"), mouseX, mouseY);
+      Slot fuelSlot = this.menu.getSlot(1);
+      int mouseX = graphics.mouseX();
+      int mouseY = graphics.mouseY();
+      if (!fuelSlot.hasItem() && this.isHovering(fuelSlot.x, fuelSlot.y, 16, 16, mouseX, mouseY)) {
+         graphics.setTooltipForNextFrame(Component.translatable("container.the_sift.enchanting_fuel"), mouseX, mouseY);
       }
    }
 }

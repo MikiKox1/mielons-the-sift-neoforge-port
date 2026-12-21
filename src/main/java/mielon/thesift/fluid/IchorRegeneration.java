@@ -35,8 +35,6 @@ public final class IchorRegeneration {
       Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("the_sift", "ichor_soul_drain")
    );
    public static final TagKey<EntityType<?>> ICHOR_IMMUNE = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("the_sift", "ichor_immune"));
-   private static final int DURATION = 101;
-   private static final int BOTTLE_DURATION = 100;
    private MobEffectInstance bottleEffect;
    private MobEffectInstance contactEffect;
    private boolean wasTouching;

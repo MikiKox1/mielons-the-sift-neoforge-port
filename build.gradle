@@ -65,9 +65,9 @@ configurations {
 }
 
 dependencies {
-    implementation "com.geckolib:geckolib-neoforge-26.3:${project.geckolib_version}"
-    interfaceInjectionData "com.geckolib:geckolib-neoforge-26.3:${project.geckolib_version}"
-    compileOnly "dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:${project.lambdynlights_version}+${project.minecraft_version}"
+    implementation "com.geckolib:geckolib-neoforge-${project.geckolib_minecraft_version}:${project.geckolib_version}"
+    interfaceInjectionData "com.geckolib:geckolib-neoforge-${project.geckolib_minecraft_version}:${project.geckolib_version}"
+    compileOnly "dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:${project.lambdynlights_api_version}"
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

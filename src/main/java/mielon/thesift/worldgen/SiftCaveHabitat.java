@@ -5,12 +5,16 @@ import mielon.thesift.world.TheSiftDimension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction.Plane;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.NoiseBiomeChunk;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 final class SiftCaveHabitat {
@@ -18,7 +22,29 @@ final class SiftCaveHabitat {
    }
 
    static Holder<Biome> biome(WorldGenLevel level, BlockPos pos) {
-      return level instanceof WorldGenRegion ? level.getNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2) : level.getBiome(pos);
+      if (!(level instanceof WorldGenRegion region)) {
+         return level.getBiome(pos);
+      }
+
+      int x = QuartPos.fromBlock(pos.getX());
+      int y = QuartPos.fromBlock(pos.getY());
+      int z = QuartPos.fromBlock(pos.getZ());
+      int blockX = QuartPos.toBlock(x);
+      int blockY = QuartPos.toBlock(y);
+      int blockZ = QuartPos.toBlock(z);
+      int chunkX = QuartPos.toSection(x);
+      int chunkZ = QuartPos.toSection(z);
+      if (region.hasChunk(chunkX, chunkZ)) {
+         ChunkAccess chunk = region.getChunk(chunkX, chunkZ);
+         if (chunk instanceof ProtoChunk proto) {
+            NoiseBiomeChunk noiseBiomes = proto.getNoiseBiomeChunk();
+            if (noiseBiomes != null) {
+               return noiseBiomes.getNoiseBiome(x, y, z);
+            }
+         }
+         return chunk.getBiome(blockX, blockY, blockZ);
+      }
+      return region.getUncachedBiome(blockX, blockY, blockZ);
    }
 
    static int rockTop(WorldGenLevel level, int x, int z) {

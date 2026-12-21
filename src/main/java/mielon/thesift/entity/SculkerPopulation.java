@@ -15,8 +15,6 @@ public final class SculkerPopulation {
    public static final int COMBINED_LIMIT = 6;
    public static final int ENDURE_STALKER_LIMIT = 2;
    public static final int DARK_SNIFFER_LIMIT = 2;
-   private static final double HORIZONTAL_RANGE = 48.0;
-   private static final double VERTICAL_RANGE = 32.0;
 
    private SculkerPopulation() {
    }

@@ -1,7 +1,7 @@
 package mielon.thesift.block;
 
 import mielon.thesift.block.entity.IchorCauldronBlockEntity;
-import mielon.thesift.fluid.ModFluids;
+import mielon.thesift.fluid.IchorWaterlogging;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction.Dispatcher;
 import net.minecraft.world.level.Level;
@@ -29,7 +29,7 @@ public final class IchorCauldronBlock extends LayeredCauldronBlock implements En
 
    @Override
    protected boolean canReceiveStalactiteDrip(Fluid fluid) {
-      return fluid == ModFluids.ICHOR || fluid == ModFluids.FLOWING_ICHOR;
+      return IchorWaterlogging.isIchor(fluid);
    }
 
    @Override

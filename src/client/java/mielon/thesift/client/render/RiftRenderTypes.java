@@ -1,25 +1,27 @@
 package mielon.thesift.client.render;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline.Builder;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline.Builder;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline.Snippet;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderSetup.RenderSetupBuilder;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import org.jspecify.annotations.Nullable;
 
 public final class RiftRenderTypes {
-   private static final RenderPipeline SURFACE_PIPELINE = pipeline(false, false).build();
-   private static final RenderPipeline GLOW_PIPELINE = pipeline(true, false).build();
-   private static final OitPipelineSet GLOW_OIT = OitPipelineSet.builder("the_sift/rift_glow", pipeline(true, true)).build();
+   private static final RenderPipeline SURFACE_PIPELINE = RenderPipelines.finishDynamicPipeline(
+      basePipeline(), id("rift_surface"), false, null,
+      builder -> builder.withColorTargetState(ColorTargetState.DEFAULT).withDepthStencilState(DepthStencilState.DEFAULT)
+   );
    private static final Identifier[] SIFT_TEXTURES = textures("sift");
    private static final Identifier[] OVERWORLD_TEXTURES = textures("overworld");
    private static final RenderType[] SIFT_SURFACES = surfaces(SIFT_TEXTURES);
@@ -62,14 +64,20 @@ public final class RiftRenderTypes {
    }
 
    public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-      event.registerPipeline(SURFACE_PIPELINE);
-      event.registerPipeline(GLOW_PIPELINE);
-      event.registerOitPipelineSet(GLOW_OIT);
+      event.registerStaticPipeline(SURFACE_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
+      event.registerStaticPipeline(glowPipeline(null), RenderPassLayouts.COLOR_DEPTH);
+      event.registerDynamicPipelines((registrar, context) -> registrar.registerOit(RiftRenderTypes::glowPipeline));
    }
 
-   private static Builder pipeline(boolean glow, boolean oit) {
-      Builder builder = RenderPipeline.builder(new Snippet[0])
-         .withLocation(id(glow ? "pipeline/rift_glow" : "pipeline/rift_surface"))
+   private static RenderPipeline glowPipeline(@Nullable OitStage stage) {
+      return RenderPipelines.dynamicPipeline(stage, id("rift_glow"), oitStage ->
+         RenderPipelines.finishDynamicPipeline(basePipeline(), id("rift_glow"), true, oitStage,
+            builder -> builder.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+               .withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false))));
+   }
+
+   private static Builder basePipeline() {
+      return RenderPipeline.builder()
          .withVertexShader(id("core/rift"))
          .withFragmentShader(id("core/rift"))
          .withBindGroupLayout(BindGroupLayouts.GLOBALS)
@@ -78,22 +86,12 @@ public final class RiftRenderTypes {
          .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
          .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
          .withPrimitiveTopology(PrimitiveTopology.QUADS)
-         .withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), !glow))
          .withCull(true);
-      if (!oit) {
-         builder.withColorTargetState(glow ? new ColorTargetState(BlendFunction.TRANSLUCENT) : ColorTargetState.DEFAULT);
-      }
-
-      return builder;
    }
 
    private static RenderType createType(Identifier texture, boolean glow) {
-      RenderSetupBuilder setup = RenderSetup.builder(glow ? GLOW_PIPELINE : SURFACE_PIPELINE).withTexture("Sampler0", texture);
-      if (glow) {
-         setup.setOitPipelines(GLOW_OIT);
-      }
-
-      return RenderType.create("sift_rift_" + texture.getPath() + "_" + glow, setup.createRenderSetup());
+      var setup = glow ? RenderSetup.builder(RiftRenderTypes::glowPipeline) : RenderSetup.nonOitBuilder(SURFACE_PIPELINE);
+      return RenderType.create("sift_rift_" + texture.getPath() + "_" + glow, setup.withTexture("Sampler0", texture).createRenderSetup());
    }
 
    private static Identifier id(String path) {

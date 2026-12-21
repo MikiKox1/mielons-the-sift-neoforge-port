@@ -20,15 +20,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 
 public final class SiftSurfaceSculkRegionFeature implements Feature {
    public static final MapCodec<SiftSurfaceSculkRegionFeature> CODEC = MapCodec.unit(SiftSurfaceSculkRegionFeature::new);
-   private static final int CELL_SIZE = 416;
-   private static final int MIN_DIAMETER = 50;
-   private static final int MAX_DIAMETER = 120;
    private static final int MAX_RADIUS = 60;
-   private static final int CENTER_MARGIN = 76;
-   private static final int MIN_SCULK_DEPTH = 6;
-   private static final int SCULK_DEPTH_VARIATION = 4;
-   private static final long REGION_SALT = 5999732914757190983L;
-   private static final long DARK_SNIFFER_SALT = 4918302751538956614L;
 
    public MapCodec<SiftSurfaceSculkRegionFeature> codec() {
       return CODEC;
@@ -83,7 +75,7 @@ public final class SiftSurfaceSculkRegionFeature implements Feature {
                                  BlockState aboveState = level.getBlockState(abovePos);
                                  if (aboveState.isAir() || isReplaceableSiftPlant(aboveState)) {
                                     if (isReplaceableSiftPlant(aboveState)) {
-                                       clearUpperSnifferHalf(level, abovePos, aboveState);
+                                       SiftPlantIntegrity.clearPartner(level, abovePos, aboveState);
                                        level.setBlock(abovePos, Blocks.AIR.defaultBlockState(), 3);
                                        aboveState = Blocks.AIR.defaultBlockState();
                                     }
@@ -202,15 +194,6 @@ public final class SiftSurfaceSculkRegionFeature implements Feature {
          || state.is(Blocks.PITCHER_PLANT);
    }
 
-   private static void clearUpperSnifferHalf(WorldGenLevel level, BlockPos lowerPos, BlockState lowerState) {
-      if (lowerState.is(Blocks.PITCHER_CROP) || lowerState.is(Blocks.PITCHER_PLANT)) {
-         BlockPos upperPos = lowerPos.above();
-         BlockState upperState = level.getBlockState(upperPos);
-         if ((upperState.is(Blocks.PITCHER_CROP) || upperState.is(Blocks.PITCHER_PLANT)) && level.ensureCanWrite(upperPos)) {
-            level.setBlock(upperPos, Blocks.AIR.defaultBlockState(), 3);
-         }
-      }
-   }
 
    private static SiftSurfaceSculkRegionFeature.SculkRegion createRegion(long worldSeed, int cellX, int cellZ) {
       long seed = mix(worldSeed ^ 5999732914757190983L ^ cellX * -7046029254386353131L ^ cellZ * -4417276706812531889L);

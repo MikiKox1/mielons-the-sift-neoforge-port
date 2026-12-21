@@ -1,34 +1,32 @@
 package mielon.thesift.worldgen;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.Heightmap.Types;
+import net.minecraft.world.level.biome.BiomeResolver;
 
-public final class SiftSurfaceBiomeManager extends BiomeManager {
-   private final BiomeManager original;
-   private final ChunkAccess chunk;
+public final class SiftSurfaceBiomeManager implements BiomeResolver {
+   private final BiomeResolver original;
    private final long seed;
    private int lastX = Integer.MIN_VALUE;
    private int lastZ = Integer.MIN_VALUE;
    private double offsetX;
    private double offsetZ;
+   private int surface;
 
-   public SiftSurfaceBiomeManager(BiomeManager original, ChunkAccess chunk, long seed) {
-      super(original::getNoiseBiomeAtQuart, 0L);
+   public SiftSurfaceBiomeManager(BiomeResolver original, long seed) {
       this.original = original;
-      this.chunk = chunk;
       this.seed = seed;
    }
 
-   public Holder<Biome> getBiome(BlockPos pos) {
-      int x = pos.getX();
-      int z = pos.getZ();
-      int depth = this.chunk.getHeight(Types.WORLD_SURFACE_WG, x & 15, z & 15) - pos.getY();
+   void surface(int y) {
+      this.surface = y;
+   }
+
+   @Override
+   public Holder<Biome> getBiome(int x, int y, int z) {
+      int depth = this.surface - y;
       if (depth >= 8) {
-         return this.original.getBiome(pos);
+         return this.original.getBiome(x, y, z);
       }
 
       if (x != this.lastX || z != this.lastZ) {
@@ -39,7 +37,7 @@ public final class SiftSurfaceBiomeManager extends BiomeManager {
       }
 
       double strength = Math.min(1.0, (8 - depth) / 4.0);
-      return this.original.getBiome(pos.offset((int)Math.round(this.offsetX * strength), 0, (int)Math.round(this.offsetZ * strength)));
+      return this.original.getBiome(x + (int)Math.round(this.offsetX * strength), y, z + (int)Math.round(this.offsetZ * strength));
    }
 
    private static double offset(int x, int z, long seed) {

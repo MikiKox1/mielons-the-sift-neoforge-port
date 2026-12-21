@@ -104,7 +104,7 @@ public final class SiftCampProtection {
       }
 
       for (StructureStart start : starts) {
-         if (start.isValid()) {
+         if (!start.getPieces().isEmpty()) {
             for (StructurePiece piece : start.getPieces()) {
                BoundingBox box = piece.getBoundingBox();
                if (registry.getKey(start.getStructure()).getPath().startsWith("ichor_dome_")) {

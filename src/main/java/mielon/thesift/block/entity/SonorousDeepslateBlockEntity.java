@@ -10,14 +10,13 @@ import mielon.thesift.portal.SonorousConsoles;
 import mielon.thesift.portal.SonorousEffects;
 import mielon.thesift.sound.ModSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup.Provider;
+import net.minecraft.core.HolderGetter.Provider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -26,9 +25,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class SonorousDeepslateBlockEntity extends BlockEntity {
-   private static final int BEAM_GROW_TICKS = 40;
-   private static final int BEAM_SHRINK_TICKS = 40;
-   private static final int AUTOPLAY_TICKS_BETWEEN_NOTES = 15;
    private int beamColor = -1;
    private int growAge = 0;
    private boolean shrinking = false;
@@ -103,10 +99,10 @@ public class SonorousDeepslateBlockEntity extends BlockEntity {
       if (this.beamColor == -1) {
          return 0.0F;
       } else if (this.shrinking) {
-         float shrinkFraction = Mth.clamp((this.shrinkAge + partialTick) / 40.0F, 0.0F, 1.0F);
+         float shrinkFraction = Math.clamp((this.shrinkAge + partialTick) / 40.0F, 0.0F, 1.0F);
          return this.shrinkStartGrowth * (1.0F - shrinkFraction);
       } else {
-         return Mth.clamp((this.growAge + partialTick) / 40.0F, 0.0F, 1.0F);
+         return Math.clamp((this.growAge + partialTick) / 40.0F, 0.0F, 1.0F);
       }
    }
 
@@ -281,7 +277,7 @@ public class SonorousDeepslateBlockEntity extends BlockEntity {
       this.growAge = Math.max(0, input.getIntOr("beam_grow_age", 0));
       this.shrinking = input.getBooleanOr("beam_shrinking", false);
       this.shrinkAge = Math.max(0, input.getIntOr("beam_shrink_age", 0));
-      this.shrinkStartGrowth = Mth.clamp(input.getFloatOr("beam_shrink_start_growth", 1.0F), 0.0F, 1.0F);
+      this.shrinkStartGrowth = Math.clamp(input.getFloatOr("beam_shrink_start_growth", 1.0F), 0.0F, 1.0F);
       this.pendingShrinkTicks = input.getIntOr("beam_pending_shrink_ticks", -1);
       int persistentAutoplayVersion = input.getIntOr("persistent_autoplay_version", 0);
       this.autoplayActive = input.getBooleanOr("autoplay_active", false);

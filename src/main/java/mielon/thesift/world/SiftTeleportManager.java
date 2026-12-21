@@ -23,6 +23,8 @@ import mielon.thesift.worldgen.SiftLandmarkTracker;
 import mielon.thesift.worldgen.SiftPortalVegetation;
 import mielon.thesift.worldgen.SiftSoulCanyonParticles;
 import mielon.thesift.worldgen.SiftSpawnBudget;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -203,6 +205,14 @@ public final class SiftTeleportManager {
                      ? teleportIntoSift(server, entity, crossedPortal)
                      : teleportBackToOverworld(server, entity);
                } finally {
+                  if (!transferring) {
+                     suppressUntilExit(entity);
+                     entity.getSelfAndPassengers().forEach(traveler -> {
+                        if (traveler instanceof ServerPlayer failed) {
+                           failed.sendSystemMessage(Component.translatable("message.the_sift.portal_no_safe_arrival").withStyle(ChatFormatting.RED));
+                        }
+                     });
+                  }
                   if (player != null && (!transferring || classifyDimension(player.level()) != dimension)) {
                      RiftLoadingPayload.send(player, false, false);
                   }
@@ -323,7 +333,7 @@ public final class SiftTeleportManager {
          // fabricate an unrelated Rift route or overwrite a player's Rift pair.
          BlockPos spawn = RiftManager.overworldAnchor(server, entity);
          overworld.getChunk(spawn);
-         Optional<Vec3> safe = SafePortalArrival.find(overworld, entity, Vec3.atBottomCenterOf(entity.adjustSpawnLocation(overworld, spawn)));
+         Optional<Vec3> safe = SafePortalArrival.findForEntry(overworld, entity, Vec3.atBottomCenterOf(entity.adjustSpawnLocation(overworld, spawn)));
          if (safe.isEmpty()) {
             TheSiftMod.LOGGER.error("Sift MAIN return: no saved entrance and no safe Overworld spawn for entity={}", entityId);
             return false;

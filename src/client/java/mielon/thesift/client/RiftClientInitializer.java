@@ -8,7 +8,7 @@ import mielon.thesift.entity.ModEntities;
 import mielon.thesift.network.MapColorsPayload;
 import mielon.thesift.network.RiftLoadingPayload;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 
 public final class RiftClientInitializer {
@@ -24,9 +24,9 @@ public final class RiftClientInitializer {
       SiftMapClientColors.clear();
    }
 
-   public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-      event.registerEntityRenderer(ModEntities.RIFT, RiftRenderer::new);
-      event.registerEntityRenderer(ModEntities.MINI_RIFT, MiniRiftRenderer::new);
-      event.registerEntityRenderer(ModEntities.SIFTITE_RETURN, context -> new ThrownItemRenderer<>(context, 1.0F, true));
+   public static void registerRenderers(RegisterEvent event) {
+      TheSiftClient.registerEntityRenderer(event, ModEntities.RIFT, RiftRenderer::new);
+      TheSiftClient.registerEntityRenderer(event, ModEntities.MINI_RIFT, MiniRiftRenderer::new);
+      TheSiftClient.registerEntityRenderer(event, ModEntities.SIFTITE_RETURN, context -> new ThrownItemRenderer<>(context, 1.0F, true));
    }
 }

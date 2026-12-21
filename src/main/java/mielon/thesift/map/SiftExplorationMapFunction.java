@@ -5,9 +5,9 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
@@ -32,8 +32,10 @@ public final class SiftExplorationMapFunction implements LootItemFunction {
    }
 
    @Override
-   public Set<ContextKey<?>> getReferencedContextParams() {
-      return Set.of(LootContextParams.ORIGIN);
+   public void validate(ValidationContext context) {
+      if (!context.contextKeySet().allowed().contains(LootContextParams.ORIGIN)) {
+         context.reportProblem(new ValidationContext.ParametersNotProvidedProblem(Set.of(LootContextParams.ORIGIN)));
+      }
    }
 
    public ItemStack apply(ItemStack stack, LootContext context) {

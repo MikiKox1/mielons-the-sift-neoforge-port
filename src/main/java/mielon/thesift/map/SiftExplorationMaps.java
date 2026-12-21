@@ -90,7 +90,7 @@ public final class SiftExplorationMaps {
 
       Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(kind.structureKey()).value();
       StructureStart source = level.structureManager().getStructureAt(origin, structure);
-      if (source.isValid() && source.canBeReferenced()) {
+      if (source != null && source.canBeReferenced()) {
          level.structureManager().addReference(source);
       }
 
@@ -112,7 +112,7 @@ public final class SiftExplorationMaps {
    }
 
    public static BlockPos firstCorridorTarget(StructureStart start) {
-      return start != null && start.isValid() && !start.getPieces().isEmpty() && start.getPieces().get(0) instanceof PoolElementStructurePiece root
+      return start != null && !start.getPieces().isEmpty() && start.getPieces().get(0) instanceof PoolElementStructurePiece root
          ? root.getBoundingBox().getCenter()
          : null;
    }

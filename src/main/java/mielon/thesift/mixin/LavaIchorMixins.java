@@ -16,37 +16,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 public final class LavaIchorMixins {
    private LavaIchorMixins() {
-   }
-
-   @Mixin(LiquidBlock.class)
-   public abstract static class Contact {
-      @Inject(method = "shouldSpreadLiquid", at = @At("HEAD"), cancellable = true)
-      private void theSift$solidifyLava(Level level, BlockPos pos, BlockState state, CallbackInfoReturnable<Boolean> cir) {
-         if (state.is(Blocks.LAVA)) {
-            boolean touchesIchor = false;
-            boolean touchesWater = false;
-
-            for (Direction direction : LiquidBlock.POSSIBLE_FLOW_DIRECTIONS) {
-               FluidState neighbor = level.getFluidState(pos.relative(direction.getOpposite()));
-               if (IchorWaterlogging.isIchor(neighbor.getType())) {
-                  touchesIchor = true;
-               } else if (neighbor.is(FluidTags.WATER)) {
-                  touchesWater = true;
-               }
-            }
-
-            if (!touchesWater && touchesIchor) {
-               BlockState result = level.getFluidState(pos).isSource() ? Blocks.OBSIDIAN.defaultBlockState() : ModBlocks.COBBLED_SIFTSLATE.defaultBlockState();
-               level.setBlockAndUpdate(pos, result);
-               level.levelEvent(1501, pos, 0);
-               cir.setReturnValue(false);
-            }
-         }
-      }
    }
 
    @Mixin(LiquidBlock.class)

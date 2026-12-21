@@ -6,24 +6,90 @@ import mielon.thesift.entity.ScavengerEntity;
 import mielon.thesift.fluid.IchorFluid;
 import mielon.thesift.particle.ModParticles;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidIds;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
 public abstract class IchorEntitySplashMixin {
+   @Shadow
+   protected abstract void doWaterSplashEffect();
+
+   @Unique
+   private boolean theSift$wasInIchor;
+   @Unique
+   private boolean theSift$wasInWater;
+   @Unique
+   private boolean theSift$wereEyesInWaterLikeFluid;
    @Unique
    private boolean theSift$ichorSplash;
    @Unique
    private double theSift$splashSurface;
+
+   @Inject(method = "updateFluidInteraction", at = @At("HEAD"))
+   private void theSift$rememberWetState(CallbackInfoReturnable<Boolean> cir) {
+      Entity entity = (Entity)(Object)this;
+      this.theSift$wasInWater = theSift$inVanillaWater(entity);
+      this.theSift$wasInIchor = theSift$inIchor(entity);
+      this.theSift$wereEyesInWaterLikeFluid = entity.isEyeInFluidMatching((mob, fluid, height) -> fluid.is(FluidIds.WATER) || fluid.value() instanceof IchorFluid);
+   }
+
+   @Inject(method = "onEnterFluid", at = @At("HEAD"), cancellable = true)
+   private void theSift$enterIchor(Holder<Fluid> fluid, CallbackInfo ci) {
+      // Vanilla now dispatches by fluid type. Ichor and water previously shared
+      // one entry splash, including where both fluids touch the same entity.
+      if (fluid.value() instanceof IchorFluid) {
+         Entity entity = (Entity)(Object)this;
+         if (!this.theSift$wasInIchor && !this.theSift$wasInWater && !theSift$inVanillaWater(entity)) {
+            this.doWaterSplashEffect();
+         }
+      } else if (fluid.is(FluidIds.WATER) && this.theSift$wasInIchor) {
+         ci.cancel();
+      }
+   }
+
+   @Inject(method = "isInWater", at = @At("RETURN"), cancellable = true)
+   private void theSift$treatIchorAsWater(CallbackInfoReturnable<Boolean> cir) {
+      if (!cir.getReturnValueZ() && theSift$inIchor((Entity)(Object)this)) {
+         cir.setReturnValue(true);
+      }
+   }
+
+   @Inject(method = "isUnderWater", at = @At("RETURN"), cancellable = true)
+   private void theSift$treatIchorAsSubmersion(CallbackInfoReturnable<Boolean> cir) {
+      // 26.3 sampled water-like fluid at eye level before refreshing the
+      // interaction tracker, then required current body contact as well.
+      if (!cir.getReturnValueZ() && this.theSift$wereEyesInWaterLikeFluid) {
+         Entity entity = (Entity)(Object)this;
+         if (theSift$inIchor(entity) || this.theSift$wasInIchor && theSift$inVanillaWater(entity)) {
+            cir.setReturnValue(true);
+         }
+      }
+   }
+
+   @Unique
+   private static boolean theSift$inIchor(Entity entity) {
+      return entity.isInFluidMatching((mob, fluid, height) -> fluid.value() instanceof IchorFluid);
+   }
+
+   @Unique
+   private static boolean theSift$inVanillaWater(Entity entity) {
+      // Do not call the modded isInWater() here: splash dedupe needs exact water.
+      return entity.getFluidInteraction().isInFluid(FluidIds.WATER);
+   }
 
    @Inject(method = "doWaterSplashEffect", at = @At("HEAD"), require = 1)
    private void theSift$findSplashFluid(CallbackInfo ci) {

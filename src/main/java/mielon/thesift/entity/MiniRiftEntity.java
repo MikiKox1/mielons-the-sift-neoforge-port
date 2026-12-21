@@ -1,11 +1,10 @@
 package mielon.thesift.entity;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Deque;
 import java.util.UUID;
 import mielon.thesift.world.RiftBackgrounds;
+import mielon.thesift.world.SiftiteRecoveryManager;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -28,6 +27,7 @@ public final class MiniRiftEntity extends Entity {
    private static final EntityDataAccessor<Boolean> DATA_CLOSING = SynchedEntityData.defineId(MiniRiftEntity.class, EntityDataSerializers.BOOLEAN);
    private final Deque<ItemStack> pending = new ArrayDeque<>();
    private UUID ownerId;
+   private boolean managed;
    private long batchOrder;
    private int nextDeliveryIndex;
    private int closingTicks;
@@ -44,16 +44,14 @@ public final class MiniRiftEntity extends Entity {
       builder.define(DATA_CLOSING, false);
    }
 
-   public void configure(UUID ownerId, Collection<ItemStack> stacks, long batchOrder) {
+   public void configureManaged(UUID ownerId) {
       this.ownerId = ownerId;
-      this.batchOrder = Math.max(0L, batchOrder);
-      this.nextDeliveryIndex = 0;
+      this.managed = true;
+   }
 
-      for (ItemStack stack : stacks) {
-         if (!stack.isEmpty()) {
-            this.pending.addLast(stack.copy());
-         }
-      }
+   @Override
+   public boolean shouldBeSaved() {
+      return !this.managed && super.shouldBeSaved();
    }
 
    public int getBackgroundVariant() {
@@ -81,37 +79,20 @@ public final class MiniRiftEntity extends Entity {
          if (++this.closingTicks > 12) {
             this.discard();
          }
-      } else {
-         if (this.level() instanceof ServerLevel level && this.ownerId != null) {
-            ServerPlayer owner = level.getServer().getPlayerList().getPlayer(this.ownerId);
-            if (owner != null && owner.isAlive() && owner.level() != level) {
-               MiniRiftEntity moved = new MiniRiftEntity(ModEntities.MINI_RIFT, owner.level());
-               moved.configure(this.ownerId, new ArrayList<>(this.pending), this.batchOrder);
-               moved.batchOrder = this.batchOrder;
-               moved.nextDeliveryIndex = this.nextDeliveryIndex;
-               moved.setPos(owner.position().add(1.55, 0.75, 0.0));
-               if (owner.level().addFreshEntity(moved)) {
-                  this.pending.clear();
-                  this.discard();
-               }
-
-               return;
+      } else if (this.level() instanceof ServerLevel level && this.ownerId != null) {
+         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(this.ownerId);
+         if (!this.managed) {
+            if (owner != null && owner.isAlive() && SiftiteRecoveryManager.importLegacy(owner, this.getUUID(), this.pending)) {
+               this.pending.clear();
+               this.discard();
             }
+            return;
          }
-
-         if (this.tickCount >= 12 && this.tickCount % 5 == 0 && !this.pending.isEmpty()) {
-            ItemStack stack = this.pending.getFirst();
-            SiftiteReturnEntity returning = new SiftiteReturnEntity(ModEntities.SIFTITE_RETURN, this.level());
-            long deliveryOrder = (this.batchOrder << 16) + Integer.toUnsignedLong(this.nextDeliveryIndex);
-            returning.configure(this.ownerId, stack, deliveryOrder);
-            returning.setPos(this.getX(), this.getY(), this.getZ());
-            if (this.level().addFreshEntity(returning)) {
-               this.pending.removeFirst();
-               this.nextDeliveryIndex++;
-            }
+         if (owner == null || !owner.isAlive() || owner.level() != level || !SiftiteRecoveryManager.isCurrentRift(owner, this)) {
+            this.discard();
+            return;
          }
-
-         if (this.pending.isEmpty() && this.tickCount >= 12) {
+         if (this.tickCount >= ANIMATION_TICKS && this.tickCount % EMIT_INTERVAL == 0 && SiftiteRecoveryManager.emitNext(owner, this)) {
             this.entityData.set(DATA_CLOSING, true);
             this.closingTicks = 0;
          }
@@ -121,6 +102,7 @@ public final class MiniRiftEntity extends Entity {
    @Override
    protected void readAdditionalSaveData(ValueInput input) {
       this.ownerId = parseUuid(input.getStringOr("Owner", ""));
+      this.managed = input.getBooleanOr("Managed", false);
       this.entityData.set(DATA_CLOSING, input.getBooleanOr("Closing", false));
       this.closingTicks = input.getIntOr("ClosingTicks", 0);
       this.batchOrder = input.getLongOr("BatchOrder", Math.max(0L, this.level().getGameTime()));
@@ -138,6 +120,7 @@ public final class MiniRiftEntity extends Entity {
          output.putString("Owner", this.ownerId.toString());
       }
 
+      output.putBoolean("Managed", this.managed);
       output.putBoolean("Closing", this.isClosing());
       output.putInt("ClosingTicks", this.closingTicks);
       output.putLong("BatchOrder", this.batchOrder);

@@ -7,14 +7,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.item.Item.Properties;
 
 public final class BlubItems {
    public static final ResourceKey<Item> BLUB_SPAWN_EGG_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "blub_spawn_egg")
    );
    public static final Item BLUB_SPAWN_EGG = ModRegistration.register(
-      BuiltInRegistries.ITEM, BLUB_SPAWN_EGG_KEY, new SpawnEggItem(new Properties().setId(BLUB_SPAWN_EGG_KEY).spawnEgg(ModEntities.BLUB))
+      BuiltInRegistries.ITEM, BLUB_SPAWN_EGG_KEY, new SpawnEggItem(ModItems.spawnEggProperties(ModEntities.BLUB).setId(BLUB_SPAWN_EGG_KEY))
    );
 
    private BlubItems() {

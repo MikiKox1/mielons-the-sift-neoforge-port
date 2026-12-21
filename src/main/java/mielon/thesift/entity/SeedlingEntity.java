@@ -45,13 +45,6 @@ public final class SeedlingEntity extends Monster implements GeoEntity {
    public static final float WIDTH = 0.71999997F;
    public static final float HEIGHT = 0.76F;
    public static final float EYE_HEIGHT = 0.57600003F;
-   private static final String ATTACK_CONTROLLER = "attack_controller";
-   private static final String BITE_TRIGGER = "bite";
-   private static final int BITE_ANIMATION_TICKS = 14;
-   private static final int BITE_SOUND_TICK = 8;
-   private static final int BITE_DAMAGE_TICK = 13;
-   private static final int BITE_DURATION_TICKS = 14;
-   private static final double BITE_REACH = 2.5;
    private static final RawAnimation RUNNING = RawAnimation.begin().thenLoop("running");
    private static final RawAnimation BITE = RawAnimation.begin().thenPlay("attack");
    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);

@@ -5,11 +5,13 @@ import mielon.thesift.worldgen.SiftLandmarkTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import org.jspecify.annotations.Nullable;
 
 public final class SoulBlock extends Block {
    public SoulBlock(Properties properties) {
@@ -31,8 +33,8 @@ public final class SoulBlock extends Block {
    }
 
    @Override
-   protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack tool, boolean dropExperience) {
-      super.spawnAfterBreak(state, level, pos, tool, dropExperience);
+   protected void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack tool, boolean dropExperience, @Nullable Entity breaker) {
+      super.spawnAfterBreak(state, level, pos, tool, dropExperience, breaker);
       RandomSource random = level.getRandom();
       level.sendParticles(
          ModParticles.CANYON_SOUL,

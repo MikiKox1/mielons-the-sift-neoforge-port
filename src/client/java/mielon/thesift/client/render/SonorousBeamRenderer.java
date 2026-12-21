@@ -16,12 +16,6 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 public class SonorousBeamRenderer implements BlockEntityRenderer<SonorousDeepslateBlockEntity, SonorousBeamRenderer.State> {
-   private static final float MAX_BEAM_HEIGHT = 128.0F;
-   private static final float BEAM_MIN = 0.35F;
-   private static final float BEAM_MAX = 0.65F;
-   private static final float BEAM_ALPHA = 0.55F;
-   private static final float V_PER_BLOCK = 0.5F;
-   private static final float SCROLL_TILES_PER_SECOND = 1.0F;
    private static final int FULL_BRIGHT = 15728880;
 
    public SonorousBeamRenderer(Context context) {
@@ -89,7 +83,7 @@ public class SonorousBeamRenderer implements BlockEntityRenderer<SonorousDeepsla
 
          for (int offset = 1; offset <= 128 && !(offset >= topY); offset++) {
             Fluid fluid = blockEntity.getLevel().getFluidState(blockEntity.getBlockPos().above(offset)).getType();
-            boolean water = fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER;
+            boolean water = fluid == Fluids.WATER;
             if (water) {
                if (openSegment < 0) {
                   openSegment = offset;

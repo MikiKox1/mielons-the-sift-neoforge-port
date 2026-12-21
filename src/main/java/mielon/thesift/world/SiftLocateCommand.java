@@ -25,7 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -115,7 +115,7 @@ public final class SiftLocateCommand {
       raw.sort(Comparator.comparingDouble(SiftLocateCommand.LandmarkCandidate::distanceSquared));
       List<SiftLocateCommand.LandmarkCandidate> matching = new ArrayList<>();
       ChunkGenerator generator = level.getChunkSource().getGenerator();
-      BiomeResolver resolver = generator.getBiomeSource().createUncachedResolver(level.getChunkSource().randomState());
+      NoiseBiomeResolver resolver = generator.getBiomeSource().createUncachedResolver(level.getChunkSource().randomState());
 
       for (SiftLocateCommand.LandmarkCandidate candidate : raw) {
          boolean grim = false;
@@ -222,7 +222,7 @@ public final class SiftLocateCommand {
       RandomState random = level.getChunkSource().randomState();
       ChunkGenerator generator = level.getChunkSource().getGenerator();
       BiomeSource sourceBiomes = generator.getBiomeSource();
-      BiomeResolver resolver = sourceBiomes.createUncachedResolver(random);
+      NoiseBiomeResolver resolver = sourceBiomes.createUncachedResolver(random);
       List<SiftLocateCommand.LandmarkCandidate> matching = new ArrayList<>();
 
       for (SiftLocateCommand.LandmarkCandidate candidate : raw) {

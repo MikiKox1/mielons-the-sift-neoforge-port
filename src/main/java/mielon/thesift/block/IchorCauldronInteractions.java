@@ -1,21 +1,17 @@
 package mielon.thesift.block;
 
-import java.util.Map;
 import mielon.thesift.fluid.ModFluids;
 import mielon.thesift.item.IchorBottleItem;
 import mielon.thesift.item.ModItems;
-import mielon.thesift.mixin.CauldronDispatcherAccessor;
 import mielon.thesift.sound.ModSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.cauldron.CauldronInteraction;
-import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.cauldron.CauldronInteraction.Dispatcher;
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
@@ -35,42 +31,36 @@ final class IchorCauldronInteractions {
          registered = true;
          Dispatcher ichor = IchorCauldronBlock.INTERACTIONS;
          CauldronInteractions.addDefaultInteractions(ichor);
-         itemInteractions(CauldronInteractions.EMPTY)
-            .put(
-               ModFluids.ICHOR_BUCKET,
-               (state, level, pos, player, hand, stack) -> CauldronInteractions.emptyBucket(
-                  level,
-                  pos,
-                  player,
-                  hand,
-                  stack,
-                  ModBlocks.ICHOR_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3),
-                  ModSounds.ICHOR_BUCKET_EMPTY
-               )
-            );
-         itemInteractions(CauldronInteractions.EMPTY).put(ModItems.ICHOR_BOTTLE, IchorCauldronInteractions::fillFromBottle);
-         itemInteractions(ichor).put(ModItems.ICHOR_BOTTLE, IchorCauldronInteractions::fillFromBottle);
-         itemInteractions(ichor)
-            .put(
-               Items.BUCKET,
-               (state, level, pos, player, hand, stack) -> CauldronInteractions.fillBucket(
-                  state,
-                  level,
-                  pos,
-                  player,
-                  hand,
-                  stack,
-                  new ItemStack(ModFluids.ICHOR_BUCKET),
-                  candidate -> candidate.is(ModBlocks.ICHOR_CAULDRON) && candidate.getValue(LayeredCauldronBlock.LEVEL) == 3,
-                  ModSounds.ICHOR_BUCKET_FILL
-               )
-            );
-         itemInteractions(ichor).put(Items.GLASS_BOTTLE, IchorBottleItem::fillFromCauldron);
+         CauldronInteractions.EMPTY.put(
+            ModFluids.ICHOR_BUCKET,
+            (state, level, pos, player, hand, stack) -> CauldronInteractions.emptyBucket(
+               level,
+               pos,
+               player,
+               hand,
+               stack,
+               ModBlocks.ICHOR_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3),
+               ModSounds.ICHOR_BUCKET_EMPTY
+            )
+         );
+         CauldronInteractions.EMPTY.put(ModItems.ICHOR_BOTTLE, IchorCauldronInteractions::fillFromBottle);
+         ichor.put(ModItems.ICHOR_BOTTLE, IchorCauldronInteractions::fillFromBottle);
+         ichor.put(
+            Items.BUCKET,
+            (state, level, pos, player, hand, stack) -> CauldronInteractions.fillBucket(
+               state,
+               level,
+               pos,
+               player,
+               hand,
+               stack,
+               new ItemStack(ModFluids.ICHOR_BUCKET),
+               candidate -> candidate.is(ModBlocks.ICHOR_CAULDRON) && candidate.getValue(LayeredCauldronBlock.LEVEL) == 3,
+               ModSounds.ICHOR_BUCKET_FILL
+            )
+         );
+         ichor.put(Items.GLASS_BOTTLE, IchorBottleItem::fillFromCauldron);
       }
-   }
-
-   private static Map<Item, CauldronInteraction> itemInteractions(Dispatcher dispatcher) {
-      return ((CauldronDispatcherAccessor)dispatcher).theSift$getItems();
    }
 
    private static InteractionResult fillFromBottle(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack stack) {

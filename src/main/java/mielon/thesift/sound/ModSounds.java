@@ -2,9 +2,11 @@ package mielon.thesift.sound;
 
 import mielon.thesift.platform.ModRegistration;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 public final class ModSounds {
    public static final SoundEvent SONOROUS_DEEPSLATE_SOUND_1 = register("block.sonorous_deepslate.sound_1");
@@ -121,6 +123,9 @@ public final class ModSounds {
    public static final SoundEvent STALKER_STEP = register("entity.stalker.step");
    public static final SoundEvent STALKER_ATTACK = register("entity.stalker.attack");
    public static final SoundEvent STALKER_DASH = register("entity.stalker.dash");
+   public static final ResourceKey<BlockSoundSet> SOULSHALE_BLOCK_SOUND_SET = ResourceKey.create(
+      Registries.BLOCK_SOUND_SET, Identifier.fromNamespaceAndPath("the_sift", "soulshale")
+   );
    public static final SoundEvent SOULSHALE_BREAK = register("block.soulshale.break");
    public static final SoundEvent SOULSHALE_HIT = register("block.soulshale.hit");
    public static final SoundEvent SOULSHALE_PLACE = register("block.soulshale.place");

@@ -1,59 +1,36 @@
 package mielon.thesift.fluid;
 
-import java.util.Optional;
+import mielon.thesift.block.ModBlocks;
 import mielon.thesift.entity.MonarchEntity;
 import mielon.thesift.particle.ModParticles;
-import mielon.thesift.sound.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.WaterFluid;
-import net.neoforged.neoforge.fluids.FluidType;
 
-public abstract class IchorFluid extends WaterFluid {
-   @Override
-   public Fluid getFlowing() {
-      return ModFluids.FLOWING_ICHOR;
-   }
-
-   @Override
-   public Fluid getSource() {
-      return ModFluids.ICHOR;
-   }
-
-   @Override
-   public Item getBucket() {
-      return ModFluids.ICHOR_BUCKET;
-   }
-
-   @Override
-   public FluidType getFluidType() {
-      return ModFluids.ICHOR_TYPE;
-   }
-
-   @Override
-   public Optional<SoundEvent> getPickupSound() {
-      return Optional.of(ModSounds.ICHOR_BUCKET_FILL);
+public final class IchorFluid extends WaterFluid {
+   public IchorFluid(Fluid.Properties properties) {
+      super(properties);
    }
 
    @Override
    protected void spreadTo(LevelAccessor level, BlockPos pos, BlockState state, Direction direction, FluidState fluid) {
       if (IchorWaterlogging.flowBreaksPlant(state)) {
-         this.beforeDestroyingBlock(level, pos, state);
+         Block.dropResources(state, level, pos, state.hasBlockEntity() ? level.getBlockEntity(pos) : null);
          level.setBlock(pos, this.createLegacyBlock(fluid), 3);
       } else if (!IchorWaterlogging.canIchorlog(state)) {
          super.spreadTo(level, pos, state, direction, fluid);
@@ -66,8 +43,16 @@ public abstract class IchorFluid extends WaterFluid {
    }
 
    @Override
-   public boolean isSame(Fluid fluid) {
-      return fluid == ModFluids.ICHOR || fluid == ModFluids.FLOWING_ICHOR;
+   public boolean handleCauldronDrip(Fluid fluid, Level level, BlockPos pos) {
+      if (fluid != this) {
+         return false;
+      }
+
+      BlockState state = ModBlocks.ICHOR_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 1);
+      level.setBlockAndUpdate(pos, state);
+      level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
+      level.levelEvent(1047, pos, 0);
+      return true;
    }
 
    @Override
@@ -83,8 +68,8 @@ public abstract class IchorFluid extends WaterFluid {
    @Override
    protected FluidState getNewLiquid(ServerLevel level, BlockPos pos, BlockState state) {
       FluidState next = super.getNewLiquid(level, pos, state);
-      return !next.isEmpty() && next.getType().isSame(this) && !next.isSource() && !next.getValue(FALLING) && next.getAmount() > 6
-         ? this.getFlowing(6, false)
+      return next.is(this) && !next.isSource() && !next.isFalling() && next.getAmount() > 6
+         ? this.getFlowing(6)
          : next;
    }
 
@@ -128,33 +113,4 @@ public abstract class IchorFluid extends WaterFluid {
       }
    }
 
-   public static final class Flowing extends IchorFluid {
-      @Override
-      protected void createFluidStateDefinition(Builder<Fluid, FluidState> builder) {
-         super.createFluidStateDefinition(builder);
-         builder.add(LEVEL);
-      }
-
-      @Override
-      public int getAmount(FluidState state) {
-         return state.getValue(LEVEL);
-      }
-
-      @Override
-      public boolean isSource(FluidState state) {
-         return false;
-      }
-   }
-
-   public static final class Source extends IchorFluid {
-      @Override
-      public int getAmount(FluidState state) {
-         return 8;
-      }
-
-      @Override
-      public boolean isSource(FluidState state) {
-         return true;
-      }
-   }
 }

@@ -23,11 +23,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * preview recalculation path.
  *
  * <p>The target is optional and named as a string on purpose. The Sift therefore
- * keeps loading when Easy Magic is absent, while the verified 26.3 menu can still
+ * keeps loading when Easy Magic is absent, while the verified 26.4.1 menu can still
  * share the vanilla Charoite enchant application and advancement hooks.</p>
  */
 @Pseudo
-@Mixin(targets = "fuzs.easymagic.common.world.inventory.ModEnchantmentMenu", remap = false)
+@Mixin(targets = "fuzs.easymagic.common.world.inventory.CustomEnchantmentMenu", remap = false)
 public abstract class EasyMagicEnchantmentMenuMixin {
    @Shadow(remap = false)
    @Final

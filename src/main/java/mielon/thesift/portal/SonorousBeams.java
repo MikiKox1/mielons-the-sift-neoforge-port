@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 
 public final class SonorousBeams {
-   private static final int RETRACT_DELAY_TICKS = 60;
 
    private SonorousBeams() {
    }

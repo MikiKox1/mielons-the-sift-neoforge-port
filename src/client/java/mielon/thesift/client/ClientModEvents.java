@@ -8,7 +8,6 @@ import mielon.thesift.client.loading.SiftLoadingBackgroundRenderer;
 import mielon.thesift.client.render.IchorFluidRendering;
 import mielon.thesift.client.render.RiftRenderTypes;
 import mielon.thesift.client.render.SiftCloudRenderPipelines;
-import mielon.thesift.client.render.SiftGeoEmissivePipelines;
 import mielon.thesift.client.render.SiftPortalRenderTypes;
 import mielon.thesift.client.render.SiftProceduralSkyRenderer;
 import mielon.thesift.client.render.SonorousBeamRenderTypes;
@@ -24,7 +23,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -35,7 +35,7 @@ public final class ClientModEvents {
    private ClientModEvents() {
    }
 
-   // RenderPearl pipelines and their OIT stages must enter the 26.3 registry
+   // RenderPearl pipelines and their OIT stages must enter the 26.4 registry
    // before any render setup can compile them.
    @SubscribeEvent
    private static void registerCustomPipelines(RegisterRenderPipelinesEvent event) {
@@ -43,7 +43,6 @@ public final class ClientModEvents {
       SiftPortalRenderTypes.registerPipelines(event);
       SonorousBeamRenderTypes.registerPipelines(event);
       SiftCloudRenderPipelines.registerPipelines(event);
-      SiftGeoEmissivePipelines.registerPipelines(event);
       SiftProceduralSkyRenderer.registerPipelines(event);
       SiftLoadingBackgroundRenderer.registerPipelines(event);
    }
@@ -74,14 +73,14 @@ public final class ClientModEvents {
    }
 
    @SubscribeEvent
-   private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-      TheSiftClient.registerRenderers(event);
-      RiftClientInitializer.registerRenderers(event);
-   }
-
-   @SubscribeEvent
-   private static void registerParticleProviders(RegisterParticleProvidersEvent event) {
-      TheSiftClient.registerParticleProviders(event);
+   private static void registerClientProviders(RegisterEvent event) {
+      var registry = event.getRegistryKey();
+      if (registry.equals(ClientRegistries.ENTITY_RENDERER) || registry.equals(ClientRegistries.BLOCK_ENTITY_RENDERER)) {
+         TheSiftClient.registerRenderers(event);
+         RiftClientInitializer.registerRenderers(event);
+      } else if (registry.equals(ClientRegistries.PARTICLE_PROVIDER)) {
+         TheSiftClient.registerParticleProviders(event);
+      }
    }
 
    @SubscribeEvent

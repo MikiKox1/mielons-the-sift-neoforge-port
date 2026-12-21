@@ -58,7 +58,7 @@ public final class PollinatorDroolParticle extends SingleQuadParticle {
       if (this.age++ >= this.lifetime) {
          this.remove();
       } else {
-         float fade = Mth.clamp((float)(this.lifetime - this.age) / this.fadeTicks, 0.0F, 1.0F);
+         float fade = Math.clamp((float)(this.lifetime - this.age) / this.fadeTicks, 0.0F, 1.0F);
          this.alpha = fade * fade * (3.0F - 2.0F * fade);
          this.setSpriteFromAge(this.sprites);
          if (this.onGround) {
@@ -86,7 +86,7 @@ public final class PollinatorDroolParticle extends SingleQuadParticle {
 
    @Override
    public float getQuadSize(float partialTick) {
-      return this.quadSize * Mth.clamp((this.age + partialTick) / this.lifetime * 32.0F, 0.0F, 1.0F);
+      return this.quadSize * Math.clamp((this.age + partialTick) / this.lifetime * 32.0F, 0.0F, 1.0F);
    }
 
    @Override

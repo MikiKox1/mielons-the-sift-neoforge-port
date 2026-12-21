@@ -1,0 +1,7 @@
+{
+  "break_sound": "the_sift:block.soulshale.break",
+  "step_sound": "the_sift:block.soulshale.step",
+  "place_sound": "the_sift:block.soulshale.place",
+  "hit_sound": "the_sift:block.soulshale.hit",
+  "fall_sound": "the_sift:block.soulshale.step"
+}

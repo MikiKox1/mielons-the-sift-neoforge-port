@@ -1,7 +1,7 @@
 package mielon.thesift.client.mixin;
 
 import mielon.thesift.client.particle.IchorFluidParticle;
-import mielon.thesift.fluid.ModFluids;
+import mielon.thesift.fluid.IchorWaterlogging;
 import mielon.thesift.particle.ModParticles;
 import mielon.thesift.world.TheSiftDimension;
 import net.minecraft.client.Minecraft;
@@ -62,12 +62,12 @@ public abstract class IchorWaterParticleMixin {
                   double time = level.getGameTime() * 0.035;
                   boolean drip = theSift$isDripParticle(options.getType());
                   double variation = drip ? Math.sin(x * 12.9898 + y * 31.733 + z * 7.271 + level.getGameTime() * 0.11) * 0.24 : 0.0;
-                  float phase = (float)Mth.clamp(Math.sin(x * 0.19 + z * 0.13 + time) * 0.5 + 0.5 + variation, 0.0, 1.0);
-                  float second = (float)Mth.clamp(Math.sin(x * -0.11 + y * 0.17 + z * 0.21 - time * 0.72) * 0.5 + 0.5 - variation * 0.72, 0.0, 1.0);
+                  float phase = (float)Math.clamp(Math.sin(x * 0.19 + z * 0.13 + time) * 0.5 + 0.5 + variation, 0.0, 1.0);
+                  float second = (float)Math.clamp(Math.sin(x * -0.11 + y * 0.17 + z * 0.21 - time * 0.72) * 0.5 + 0.5 - variation * 0.72, 0.0, 1.0);
                   float red = Mth.lerp(phase, 0.0F, 1.0F);
                   float green = Mth.lerp(phase, 0.96F, 0.07F);
                   float blue = Mth.lerp(phase, 1.0F, 0.82F);
-                  float gold = Mth.clamp((second - 0.6F) / 0.4F, 0.0F, 1.0F) * 0.58F;
+                  float gold = Math.clamp((second - 0.6F) / 0.4F, 0.0F, 1.0F) * 0.58F;
                   red = Mth.lerp(gold, red, 1.0F);
                   green = Mth.lerp(gold, green, 0.54F);
                   blue = Mth.lerp(gold, blue, 0.04F);
@@ -93,7 +93,7 @@ public abstract class IchorWaterParticleMixin {
    }
 
    private static boolean theSift$isIchor(FluidState state) {
-      return state.getType() == ModFluids.ICHOR || state.getType() == ModFluids.FLOWING_ICHOR;
+      return IchorWaterlogging.isIchor(state.getType());
    }
 
    private static boolean theSift$isWaterParticle(ParticleType<?> type) {

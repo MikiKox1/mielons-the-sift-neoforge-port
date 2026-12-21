@@ -166,7 +166,7 @@ public final class ModAdvancements {
                            .getValue(Identifier.fromNamespaceAndPath("the_sift", "ichor_dome_" + family));
                         if (dome != null) {
                            StructureStart start = level.structureManager().getStructureAt(player.blockPosition(), dome);
-                           if (start.isValid() && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().isInside(player.blockPosition()))) {
+                           if (start != null && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().isInside(player.blockPosition()))) {
                               award(player, "the_sift/tidzimi_was_right");
                               break;
                            }
@@ -176,7 +176,7 @@ public final class ModAdvancements {
 
                   if (!isDone(player, "the_sift/toxic_chambers") && lair != null) {
                      StructureStart start = level.structureManager().getStructureAt(player.blockPosition(), lair);
-                     if (start.isValid() && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().isInside(player.blockPosition()))) {
+                     if (start != null && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().isInside(player.blockPosition()))) {
                         award(player, "the_sift/toxic_chambers");
                      }
                   }

@@ -1,4 +1,4 @@
-# Mielon's The Sift 2.0.5 — NeoForge (Unofficial Port)
+# Mielon's The Sift 2.0.6 — NeoForge (Unofficial Port)
 
 Explore The Sift, a dimension of Ichor, ancient ruins and strange creatures. The port uses the original `the_sift` mod ID.
 
@@ -8,11 +8,12 @@ Explore The Sift, a dimension of Ichor, ancient ruins and strange creatures. The
 
 | Minecraft | Version | Minimum NeoForge | Java | Minimum GeckoLib | Links |
 | --- | --- | --- | --- | --- | --- |
-| **26.1.2** | **2.0.5** | 26.1.2.100 | 25 | 5.5.2 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.1.2) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.5-mc26.1.2-neoforge) |
-| **26.2** | **2.0.5** | 26.2.0.90 | 25 | 5.5.6 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.2) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.5-mc26.2-neoforge) |
-| **26.3** | **2.0.5** | 26.3.0.64-beta | 25 | 5.5.7 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.3) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.5-mc26.3-neoforge) |
+| **26.1.2** | **2.0.6** | 26.1.2.100 | 25 | 5.5.2 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.1.2) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.6-mc26.1.2-neoforge) |
+| **26.2** | **2.0.6** | 26.2.0.90 | 25 | 5.5.6 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.2) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.6-mc26.2-neoforge) |
+| **26.3** | **2.0.6** | 26.3.0.64-beta | 25 | 5.5.7 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.3) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.6-mc26.3-neoforge) |
+| **26.4.1** | **2.0.6** | 26.4.1.0-beta | 25 | 5.6 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.4.1) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.6-mc26.4.1-neoforge) |
 
-Install GeckoLib 5.x for your exact Minecraft and NeoForge version. Do not combine this port with the original Fabric mod. Back up your world before upgrading from 1.x.
+MC 26.4.1 requires a compatible NeoForge beta loader. Install GeckoLib 5.x for your exact Minecraft and NeoForge version. Do not combine this port with the original Fabric mod. Back up your world before upgrading from 1.x.
 
 ## Content
 
@@ -44,19 +45,19 @@ The correct melody opens the Reinforced Deepslate portal. The Sift uses 1:1 Over
 
 Optional integrations:
 
-- **Iris / Sodium** — Photon v1.4 and Complementary Unbound/Reimagined r5.9.3 shader integration. The port also renders normally without shaders.
-- **Easy Magic + Puzzles Lib** — Charoite enchanting and Easy Magic's reroll behavior. Use Easy Magic 26.1.0 (MC 26.1.2), 26.2.0 (MC 26.2) or 26.3.1 (MC 26.3).
+- **Iris / Sodium** — Photon v1.4 and Complementary Unbound/Reimagined r5.10.1 shader integration. The port also renders normally without shaders.
+- **Easy Magic + Puzzles Lib** — Charoite enchanting and Easy Magic's reroll behavior. Use Easy Magic 26.1.0 (MC 26.1.2), 26.2.0 (MC 26.2), 26.3.1 (MC 26.3) or 26.4.1 (MC 26.4.1).
 - **LambDynamicLights** — dynamic lighting.
 
 Optional mods are not bundled. Use versions compatible with your Minecraft and NeoForge installation.
 
 ## Changelogs
 
-[26.1.2](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/blob/main/CHANGELOG-26.1.2.md) · [26.2](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/blob/main/CHANGELOG-26.2.md) · [26.3](CHANGELOG-26.3.md)
+[26.1.2](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/blob/main/CHANGELOG-26.1.2.md) · [26.2](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/blob/main/CHANGELOG-26.2.md) · [26.3](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/blob/main/CHANGELOG-26.3.md) · [26.4.1](CHANGELOG-26.4.1.md)
 
 ## Build from source
 
-This branch targets Minecraft **26.3**. Use **Java 25** and run:
+This branch targets Minecraft **26.4.1**. Use **Java 25** and run:
 
 ```sh
 ./gradlew build
@@ -70,4 +71,4 @@ Mielon created the original mod and assets. The unofficial NeoForge port is main
 
 Original mod: [CurseForge](https://www.curseforge.com/minecraft/mc-mods/mielons-the-sift) · [Modrinth](https://modrinth.com/mod/mielons-the-sift) · [Earlier source snapshot](https://github.com/Arta48/Mielons-The-Sift).
 
-See [LICENSE](LICENSE) and [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md) for contributor credits.
+Rafacraft contributed Argentine Spanish localization. See [LICENSE](LICENSE) and [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md) for contributor credits.

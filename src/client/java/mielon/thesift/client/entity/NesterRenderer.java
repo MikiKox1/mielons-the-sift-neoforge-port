@@ -9,7 +9,6 @@ import mielon.thesift.entity.NesterEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 public final class NesterRenderer extends GeoEntityRenderer<NesterEntity, EntityRenderState> {
    private static final DataTicket<Boolean> ACTION = DataTicket.create("the_sift_nester_action", Boolean.class);
@@ -41,7 +40,7 @@ public final class NesterRenderer extends GeoEntityRenderer<NesterEntity, Entity
       boolean action = renderPassInfo.getOrDefaultGeckolibData(ACTION, false);
       float yaw = renderPassInfo.getOrDefaultGeckolibData(HEAD_YAW, 0.0F);
       float pitch = action ? 0.0F : renderPassInfo.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0.0F);
-      float headYaw = action ? Mth.clamp(yaw, -15.0F, 15.0F) : yaw;
+      float headYaw = action ? Math.clamp(yaw, -15.0F, 15.0F) : yaw;
       snapshots.ifPresent("LowerHead", head -> {
          head.setRotX(head.getRotX() - pitch * (float) (Math.PI / 180.0));
          head.setRotY(head.getRotY() + headYaw * (float) (Math.PI / 180.0));

@@ -47,7 +47,7 @@ public final class EchoGolemRenderer extends GeoEntityRenderer<EchoGolemEntity, 
          float partialTick = renderPassInfo.getOrDefaultGeckolibData(DataTickets.PARTIAL_TICK, 0.0F);
          float headYaw = Mth.rotLerp(partialTick, golem.yHeadRotO, golem.getYHeadRot());
          float bodyYaw = Mth.rotLerp(partialTick, golem.yBodyRotO, golem.yBodyRot);
-         float relativeYaw = Mth.clamp(Mth.wrapDegrees(headYaw - bodyYaw), -55.0F, 55.0F);
+         float relativeYaw = Math.clamp(Mth.wrapDegrees(headYaw - bodyYaw), -55.0F, 55.0F);
          snapshots.ifPresent("head", head -> {
             head.setRotX(0.0F);
             head.setRotY(head.getRotY() + relativeYaw * (float) (Math.PI / 180.0));

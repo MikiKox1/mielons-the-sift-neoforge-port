@@ -7,7 +7,7 @@ import mielon.thesift.block.entity.IchorCauldronBlockEntity;
 import mielon.thesift.block.entity.SiftPortalBlockEntity;
 import mielon.thesift.block.entity.SonorousDeepslateBlockEntity;
 import mielon.thesift.platform.ModRegistration;
-import mielon.thesift.sound.SoulshaleSoundType;
+import mielon.thesift.sound.ModSounds;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.component.DataComponents;
@@ -39,7 +39,6 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -48,6 +47,7 @@ import net.minecraft.world.level.block.WallHangingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -135,7 +135,7 @@ public class ModBlocks {
       new SiftslateGrowthBlock(
          Properties.ofFullCopy(Blocks.STONE)
             .mapColor(state -> state.getValue(SiftslateGrowthBlock.SNOWY) ? SiftMapColors.ICHOR_SNOW : SiftMapColors.OVERGROWN)
-            .sound(SoundType.DEEPSLATE)
+            .sound(BlockSoundSets.DEEPSLATE)
             .randomTicks()
             .setId(SIFTSLATE_GROWTH_KEY)
       )
@@ -151,7 +151,7 @@ public class ModBlocks {
    public static final Block SOULSHALE = registerBlock(
       "soulshale",
       SiftSpreadingBaseBlock::new,
-      Properties.ofFullCopy(Blocks.COBBLED_DEEPSLATE).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.COBBLED_DEEPSLATE).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_ITEM = registerBlockItem("soulshale", SOULSHALE);
    public static final Block SOULSHALE_GROWTH = registerBlock(
@@ -163,7 +163,7 @@ public class ModBlocks {
    );
    public static final BlockItem SOULSHALE_GROWTH_ITEM = registerBlockItem("soulshale_growth", SOULSHALE_GROWTH);
    public static final Block CORAL_SOIL = registerBlock(
-      "coral_soil", Block::new, Properties.ofFullCopy(Blocks.DIRT).mapColor(SiftMapColors.CORAL_SOIL).strength(0.6F).sound(SoundType.MUD)
+      "coral_soil", Block::new, Properties.ofFullCopy(Blocks.DIRT).mapColor(SiftMapColors.CORAL_SOIL).strength(0.6F).sound(BlockSoundSets.MUD)
    );
    public static final BlockItem CORAL_SOIL_ITEM = registerBlockItem("coral_soil", CORAL_SOIL);
    public static final Block CORAL_GROWTH = registerBlock(
@@ -178,11 +178,11 @@ public class ModBlocks {
       "blubby_berries_bush", BlubbyBerriesBushBlock::new, Properties.ofFullCopy(Blocks.SWEET_BERRY_BUSH).strength(0.0F).randomTicks()
    );
    public static final Block CORAL_BUSH = registerBlock(
-      "coral_bush", CoralBushBlock::new, Properties.ofFullCopy(Blocks.NETHER_SPROUTS).mapColor(SiftMapColors.CORAL_GROWTH).sound(SoundType.GRASS)
+      "coral_bush", CoralBushBlock::new, Properties.ofFullCopy(Blocks.NETHER_SPROUTS).mapColor(SiftMapColors.CORAL_GROWTH).sound(BlockSoundSets.GRASS)
    );
    public static final BlockItem CORAL_BUSH_ITEM = registerBlockItem("coral_bush", CORAL_BUSH);
    public static final Block BRIGHT_CORAL_BUSH = registerBlock(
-      "bright_coral_bush", CoralBushBlock::new, Properties.ofFullCopy(Blocks.NETHER_SPROUTS).mapColor(SiftMapColors.CORAL).sound(SoundType.GRASS)
+      "bright_coral_bush", CoralBushBlock::new, Properties.ofFullCopy(Blocks.NETHER_SPROUTS).mapColor(SiftMapColors.CORAL).sound(BlockSoundSets.GRASS)
    );
    public static final BlockItem BRIGHT_CORAL_BUSH_ITEM = registerBlockItem("bright_coral_bush", BRIGHT_CORAL_BUSH);
    public static final Block GRIM_BUSH = registerBlock(
@@ -192,101 +192,101 @@ public class ModBlocks {
    public static final Block SOULSHALE_STAIRS = registerBlock(
       "soulshale_stairs",
       properties -> new StairBlock(SOULSHALE.defaultBlockState(), properties),
-      Properties.ofFullCopy(Blocks.COBBLED_DEEPSLATE_STAIRS).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.COBBLED_DEEPSLATE_STAIRS).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_STAIRS_ITEM = registerBlockItem("soulshale_stairs", SOULSHALE_STAIRS);
    public static final Block SOULSHALE_SLAB = registerBlock(
       "soulshale_slab",
       SlabBlock::new,
-      Properties.ofFullCopy(Blocks.COBBLED_DEEPSLATE_SLAB).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.COBBLED_DEEPSLATE_SLAB).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_SLAB_ITEM = registerBlockItem("soulshale_slab", SOULSHALE_SLAB);
    public static final Block SOULSHALE_WALL = registerBlock(
       "soulshale_wall",
       WallBlock::new,
-      Properties.ofFullCopy(Blocks.COBBLED_DEEPSLATE_WALL).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.COBBLED_DEEPSLATE_WALL).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_WALL_ITEM = registerBlockItem("soulshale_wall", SOULSHALE_WALL);
    public static final Block POLISHED_SOULSHALE = registerBlock(
-      "polished_soulshale", Block::new, Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      "polished_soulshale", Block::new, Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem POLISHED_SOULSHALE_ITEM = registerBlockItem("polished_soulshale", POLISHED_SOULSHALE);
    public static final Block POLISHED_SOULSHALE_STAIRS = registerBlock(
       "polished_soulshale_stairs",
       properties -> new StairBlock(POLISHED_SOULSHALE.defaultBlockState(), properties),
-      Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE_STAIRS).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE_STAIRS).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem POLISHED_SOULSHALE_STAIRS_ITEM = registerBlockItem("polished_soulshale_stairs", POLISHED_SOULSHALE_STAIRS);
    public static final Block POLISHED_SOULSHALE_SLAB = registerBlock(
       "polished_soulshale_slab",
       SlabBlock::new,
-      Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE_SLAB).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE_SLAB).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem POLISHED_SOULSHALE_SLAB_ITEM = registerBlockItem("polished_soulshale_slab", POLISHED_SOULSHALE_SLAB);
    public static final Block POLISHED_SOULSHALE_WALL = registerBlock(
       "polished_soulshale_wall",
       WallBlock::new,
-      Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE_WALL).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE_WALL).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem POLISHED_SOULSHALE_WALL_ITEM = registerBlockItem("polished_soulshale_wall", POLISHED_SOULSHALE_WALL);
    public static final Block SOULSHALE_BRICKS = registerBlock(
-      "soulshale_bricks", Block::new, Properties.ofFullCopy(Blocks.DEEPSLATE_BRICKS).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      "soulshale_bricks", Block::new, Properties.ofFullCopy(Blocks.DEEPSLATE_BRICKS).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_BRICKS_ITEM = registerBlockItem("soulshale_bricks", SOULSHALE_BRICKS);
    public static final Block SOULSHALE_BRICK_STAIRS = registerBlock(
       "soulshale_brick_stairs",
       properties -> new StairBlock(SOULSHALE_BRICKS.defaultBlockState(), properties),
-      Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_STAIRS).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_STAIRS).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_BRICK_STAIRS_ITEM = registerBlockItem("soulshale_brick_stairs", SOULSHALE_BRICK_STAIRS);
    public static final Block SOULSHALE_BRICK_SLAB = registerBlock(
       "soulshale_brick_slab",
       SlabBlock::new,
-      Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_SLAB).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_SLAB).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_BRICK_SLAB_ITEM = registerBlockItem("soulshale_brick_slab", SOULSHALE_BRICK_SLAB);
    public static final Block SOULSHALE_BRICK_WALL = registerBlock(
       "soulshale_brick_wall",
       WallBlock::new,
-      Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_WALL).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.DEEPSLATE_BRICK_WALL).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_BRICK_WALL_ITEM = registerBlockItem("soulshale_brick_wall", SOULSHALE_BRICK_WALL);
    public static final Block CHISELED_SOULSHALE = registerBlock(
-      "chiseled_soulshale", Block::new, Properties.ofFullCopy(Blocks.CHISELED_DEEPSLATE).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      "chiseled_soulshale", Block::new, Properties.ofFullCopy(Blocks.CHISELED_DEEPSLATE).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem CHISELED_SOULSHALE_ITEM = registerBlockItem("chiseled_soulshale", CHISELED_SOULSHALE);
    public static final Block SOULSHALE_TOTEM = registerBlock(
-      "soulshale_totem", Block::new, Properties.ofFullCopy(Blocks.CHISELED_DEEPSLATE).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      "soulshale_totem", Block::new, Properties.ofFullCopy(Blocks.CHISELED_DEEPSLATE).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_TOTEM_ITEM = registerBlockItem("soulshale_totem", SOULSHALE_TOTEM);
    public static final DropExperienceBlock SOULSHALE_COAL_ORE = registerBlock(
       "soulshale_coal_ore",
       properties -> new DropExperienceBlock(UniformInt.of(0, 2), properties),
-      Properties.ofFullCopy(Blocks.DEEPSLATE_COAL_ORE).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.DEEPSLATE_COAL_ORE).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_COAL_ORE_ITEM = registerBlockItem("soulshale_coal_ore", SOULSHALE_COAL_ORE);
    public static final DropExperienceBlock SOULSHALE_DIAMOND_ORE = registerBlock(
       "soulshale_diamond_ore",
       properties -> new DropExperienceBlock(UniformInt.of(3, 7), properties),
-      Properties.ofFullCopy(Blocks.DEEPSLATE_DIAMOND_ORE).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.DEEPSLATE_DIAMOND_ORE).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_DIAMOND_ORE_ITEM = registerBlockItem("soulshale_diamond_ore", SOULSHALE_DIAMOND_ORE);
    public static final DropExperienceBlock SOULSHALE_EMERALD_ORE = registerBlock(
       "soulshale_emerald_ore",
       properties -> new DropExperienceBlock(UniformInt.of(3, 7), properties),
-      Properties.ofFullCopy(Blocks.DEEPSLATE_EMERALD_ORE).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.DEEPSLATE_EMERALD_ORE).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_EMERALD_ORE_ITEM = registerBlockItem("soulshale_emerald_ore", SOULSHALE_EMERALD_ORE);
    public static final DropExperienceBlock SOULSHALE_CHAROITE_ORE = registerBlock(
       "soulshale_charoite_ore",
       properties -> new DropExperienceBlock(UniformInt.of(2, 5), properties),
-      Properties.ofFullCopy(Blocks.DEEPSLATE_LAPIS_ORE).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.DEEPSLATE_LAPIS_ORE).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_CHAROITE_ORE_ITEM = registerBlockItem("soulshale_charoite_ore", SOULSHALE_CHAROITE_ORE);
    public static final DropExperienceBlock SOULSHALE_SIFTITE_ORE = registerBlock(
       "soulshale_siftite_ore",
       properties -> new DropExperienceBlock(UniformInt.of(3, 7), properties),
-      Properties.ofFullCopy(Blocks.DEEPSLATE_DIAMOND_ORE).mapColor(SiftMapColors.SOULSHALE).sound(SoulshaleSoundType.INSTANCE)
+      Properties.ofFullCopy(Blocks.DEEPSLATE_DIAMOND_ORE).mapColor(SiftMapColors.SOULSHALE).sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
    );
    public static final BlockItem SOULSHALE_SIFTITE_ORE_ITEM = registerBlockItem("soulshale_siftite_ore", SOULSHALE_SIFTITE_ORE);
    public static final Block COBBLED_SIFTSLATE = registerBlock(
@@ -330,7 +330,7 @@ public class ModBlocks {
    );
    public static final BlockItem CHISELED_SIFTSLATE_ITEM = registerBlockItem("chiseled_siftslate", CHISELED_SIFTSLATE);
    public static final Block SIFT_RUBBLE = registerBlock(
-      "sift_rubble", SiftRubbleBlock::new, Properties.ofFullCopy(Blocks.GRAVEL).mapColor(SiftMapColors.SIFTSLATE).sound(SoundType.SUSPICIOUS_GRAVEL)
+      "sift_rubble", SiftRubbleBlock::new, Properties.ofFullCopy(Blocks.GRAVEL).mapColor(SiftMapColors.SIFTSLATE).sound(BlockSoundSets.SUSPICIOUS_GRAVEL)
    );
    public static final BlockItem SIFT_RUBBLE_ITEM = registerBlockItem("sift_rubble", SIFT_RUBBLE);
    public static final Block ICHOR_GLASS = registerBlock("ichor_glass", SiftGlassBlock::new, Properties.ofFullCopy(Blocks.GLASS).mapColor(MapColor.DIAMOND));
@@ -348,7 +348,7 @@ public class ModBlocks {
    );
    public static final BlockItem ICHOR_SNOW_ITEM = registerBlockItem("ichor_snow", ICHOR_SNOW);
    public static final SculkflowerCropBlock SCULKFLOWER_CROP = registerBlock(
-      "sculkflower_crop", SculkflowerCropBlock::new, Properties.of().mapColor(MapColor.DIAMOND).noCollision().randomTicks().instabreak().sound(SoundType.CROP)
+      "sculkflower_crop", SculkflowerCropBlock::new, Properties.of().mapColor(MapColor.DIAMOND).noCollision().randomTicks().instabreak().sound(BlockSoundSets.CROP)
    );
    public static final SculkflowerBlock SCULKFLOWER = registerBlock(
       "sculkflower", SculkflowerBlock::new, Properties.ofFullCopy(Blocks.CACTUS_FLOWER).mapColor(MapColor.DIAMOND)
@@ -435,7 +435,7 @@ public class ModBlocks {
          Properties.ofFullCopy(Blocks.SOUL_SOIL)
             .mapColor(SiftMapColors.SOUL)
             .strength(0.35F, 0.35F)
-            .sound(SoundType.SOUL_SOIL)
+            .sound(BlockSoundSets.SOUL_SOIL)
             .lightLevel(state -> 14)
             .noLootTable()
             .setId(SOUL_BLOCK_KEY)
@@ -582,13 +582,13 @@ public class ModBlocks {
    public static final Block SIFTSLATE_HANGING_ROOTS = registerBlock(
       "siftslate_hanging_roots",
       HangingRootsBlock::new,
-      Properties.ofFullCopy(Blocks.HANGING_ROOTS).mapColor(SiftMapColors.SIFTSLATE).sound(SoundType.NETHER_SPROUTS)
+      Properties.ofFullCopy(Blocks.HANGING_ROOTS).mapColor(SiftMapColors.SIFTSLATE).sound(BlockSoundSets.NETHER_SPROUTS)
    );
    public static final BlockItem SIFTSLATE_HANGING_ROOTS_ITEM = registerBlockItem("siftslate_hanging_roots", SIFTSLATE_HANGING_ROOTS);
    public static final Block OVERGROWN_HANGING_ROOTS = registerBlock(
       "overgrown_hanging_roots",
       HangingRootsBlock::new,
-      Properties.ofFullCopy(Blocks.HANGING_ROOTS).mapColor(SiftMapColors.OVERGROWN_PLANTS).sound(SoundType.NETHER_SPROUTS)
+      Properties.ofFullCopy(Blocks.HANGING_ROOTS).mapColor(SiftMapColors.OVERGROWN_PLANTS).sound(BlockSoundSets.NETHER_SPROUTS)
    );
    public static final BlockItem OVERGROWN_HANGING_ROOTS_ITEM = registerBlockItem("overgrown_hanging_roots", OVERGROWN_HANGING_ROOTS);
    public static final Block OVERGROWN_WILLOW_PLANKS = registerBlock(
@@ -636,25 +636,25 @@ public class ModBlocks {
    public static final BlockItem OVERGROWN_WILLOW_FENCE_GATE_ITEM = registerBlockItem("overgrown_willow_fence_gate", OVERGROWN_WILLOW_FENCE_GATE);
    public static final Block OVERGROWN_WILLOW_DOOR = registerBlock(
       "overgrown_willow_door",
-      properties -> new DoorBlock(BlockSetType.OAK, properties),
+      properties -> new DoorBlock(BlockSetType.DEFAULT_WOOD, properties),
       Properties.ofFullCopy(Blocks.OAK_DOOR).mapColor(SiftMapColors.WILLOW_PLANKS)
    );
    public static final BlockItem OVERGROWN_WILLOW_DOOR_ITEM = registerBlockItem("overgrown_willow_door", OVERGROWN_WILLOW_DOOR);
    public static final Block OVERGROWN_WILLOW_TRAPDOOR = registerBlock(
       "overgrown_willow_trapdoor",
-      properties -> new TrapDoorBlock(BlockSetType.OAK, properties),
+      properties -> new TrapDoorBlock(BlockSetType.DEFAULT_WOOD, properties),
       Properties.ofFullCopy(Blocks.OAK_TRAPDOOR).mapColor(SiftMapColors.WILLOW_PLANKS)
    );
    public static final BlockItem OVERGROWN_WILLOW_TRAPDOOR_ITEM = registerBlockItem("overgrown_willow_trapdoor", OVERGROWN_WILLOW_TRAPDOOR);
    public static final Block OVERGROWN_WILLOW_PRESSURE_PLATE = registerBlock(
       "overgrown_willow_pressure_plate",
-      properties -> new PressurePlateBlock(BlockSetType.OAK, properties),
+      properties -> new PressurePlateBlock(BlockSetType.DEFAULT_WOOD, properties),
       Properties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE).mapColor(SiftMapColors.WILLOW_PLANKS)
    );
    public static final BlockItem OVERGROWN_WILLOW_PRESSURE_PLATE_ITEM = registerBlockItem("overgrown_willow_pressure_plate", OVERGROWN_WILLOW_PRESSURE_PLATE);
    public static final Block OVERGROWN_WILLOW_BUTTON = registerBlock(
       "overgrown_willow_button",
-      properties -> new ButtonBlock(BlockSetType.OAK, 30, properties),
+      properties -> new ButtonBlock(BlockSetType.DEFAULT_WOOD, 30, properties),
       Properties.ofFullCopy(Blocks.OAK_BUTTON).mapColor(SiftMapColors.WILLOW_PLANKS)
    );
    public static final BlockItem OVERGROWN_WILLOW_BUTTON_ITEM = registerBlockItem("overgrown_willow_button", OVERGROWN_WILLOW_BUTTON);
@@ -691,7 +691,7 @@ public class ModBlocks {
    public static final Block OVERGROWN_WILLOW_FOLIAGE = registerBlock(
       "overgrown_willow_foliage",
       properties -> new OvergrownWillowFoliageBlock(0.01F, properties),
-      Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(SiftMapColors.WILLOW_FOLIAGE).destroyTime(0.7F).sound(SoundType.NETHER_WART)
+      Properties.ofFullCopy(Blocks.OAK_LEAVES).mapColor(SiftMapColors.WILLOW_FOLIAGE).destroyTime(0.7F).sound(BlockSoundSets.NETHER_WART)
    );
    public static final BlockItem OVERGROWN_WILLOW_FOLIAGE_ITEM = registerBlockItem("overgrown_willow_foliage", OVERGROWN_WILLOW_FOLIAGE);
    public static final Block OVERGROWN_WILLOW_SAPLING = registerBlock(
@@ -738,24 +738,24 @@ public class ModBlocks {
    );
    public static final BlockItem ASH_WILLOW_FENCE_GATE_ITEM = registerBlockItem("ash_willow_fence_gate", ASH_WILLOW_FENCE_GATE);
    public static final Block ASH_WILLOW_DOOR = registerBlock(
-      "ash_willow_door", properties -> new DoorBlock(BlockSetType.OAK, properties), Properties.ofFullCopy(Blocks.OAK_DOOR).mapColor(MapColor.COLOR_BLACK)
+      "ash_willow_door", properties -> new DoorBlock(BlockSetType.DEFAULT_WOOD, properties), Properties.ofFullCopy(Blocks.OAK_DOOR).mapColor(MapColor.COLOR_BLACK)
    );
    public static final BlockItem ASH_WILLOW_DOOR_ITEM = registerBlockItem("ash_willow_door", ASH_WILLOW_DOOR);
    public static final Block ASH_WILLOW_TRAPDOOR = registerBlock(
       "ash_willow_trapdoor",
-      properties -> new TrapDoorBlock(BlockSetType.OAK, properties),
+      properties -> new TrapDoorBlock(BlockSetType.DEFAULT_WOOD, properties),
       Properties.ofFullCopy(Blocks.OAK_TRAPDOOR).mapColor(MapColor.COLOR_BLACK)
    );
    public static final BlockItem ASH_WILLOW_TRAPDOOR_ITEM = registerBlockItem("ash_willow_trapdoor", ASH_WILLOW_TRAPDOOR);
    public static final Block ASH_WILLOW_PRESSURE_PLATE = registerBlock(
       "ash_willow_pressure_plate",
-      properties -> new PressurePlateBlock(BlockSetType.OAK, properties),
+      properties -> new PressurePlateBlock(BlockSetType.DEFAULT_WOOD, properties),
       Properties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE).mapColor(MapColor.COLOR_BLACK)
    );
    public static final BlockItem ASH_WILLOW_PRESSURE_PLATE_ITEM = registerBlockItem("ash_willow_pressure_plate", ASH_WILLOW_PRESSURE_PLATE);
    public static final Block ASH_WILLOW_BUTTON = registerBlock(
       "ash_willow_button",
-      properties -> new ButtonBlock(BlockSetType.OAK, 30, properties),
+      properties -> new ButtonBlock(BlockSetType.DEFAULT_WOOD, 30, properties),
       Properties.ofFullCopy(Blocks.OAK_BUTTON).mapColor(MapColor.COLOR_BLACK)
    );
    public static final BlockItem ASH_WILLOW_BUTTON_ITEM = registerBlockItem("ash_willow_button", ASH_WILLOW_BUTTON);
@@ -873,7 +873,7 @@ public class ModBlocks {
       new Block(
          Properties.ofFullCopy(Blocks.REINFORCED_DEEPSLATE)
             .mapColor(SiftMapColors.SOULSHALE)
-            .sound(SoulshaleSoundType.INSTANCE)
+            .sound(ModSounds.SOULSHALE_BLOCK_SOUND_SET)
             .strength(-1.0F, 3600000.0F)
             .noLootTable()
             .setId(REINFORCED_SOULSHALE_KEY)

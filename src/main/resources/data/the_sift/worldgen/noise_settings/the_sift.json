@@ -1,7 +1,4 @@
 {
-  "default_block": {
-    "id": "the_sift:siftslate"
-  },
   "default_fluid": {
     "id": "minecraft:air"
   },

@@ -40,7 +40,7 @@ public final class BlubRenderer extends GeoEntityRenderer<BlubEntity, EntityRend
    public void adjustModelBonesForRender(RenderPassInfo<EntityRenderState> renderPassInfo, BoneSnapshots snapshots) {
       BlubEntity blub = renderPassInfo.getGeckolibData(BLUB_ENTITY);
       if (blub != null) {
-         float healthRatio = Mth.clamp(blub.getHealth() / blub.getMaxHealth(), 0.0F, 1.0F);
+         float healthRatio = Math.clamp(blub.getHealth() / blub.getMaxHealth(), 0.0F, 1.0F);
          switch (blub.getVisualVariant()) {
             case CARAPACE: {
                float strength = blub.getFirstPassenger() instanceof BlubEntity ? 1.0F : 0.12F + 0.88F * healthRatio;

@@ -10,14 +10,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(targets = "net.minecraft.world.inventory.EnchantmentMenu$3")
 public abstract class EnchantmentFuelSlotMixin {
-   @Inject(method = "mayPlace", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "mayPlace(Lnet/minecraft/world/item/ItemStack;)Z", at = @At("HEAD"), cancellable = true)
    private void theSift$allowCharoite(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
       if (stack.is(ModItems.CHAROITE)) {
          cir.setReturnValue(true);
       }
    }
 
-   @Inject(method = "getNoItemIcon", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "getNoItemIcon()Lnet/minecraft/resources/Identifier;", at = @At("HEAD"), cancellable = true)
    private void theSift$hideStaticLapisIcon(CallbackInfoReturnable<Identifier> cir) {
       cir.setReturnValue(null);
    }

@@ -25,10 +25,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class SingerSummoner {
-   private static final int FRAME_RADIUS = 40;
-   private static final int SONOROUS_RADIUS = 20;
-   private static final double EXISTING_SINGER_RADIUS = 2.0;
-   private static final int SUMMON_DELAY_TICKS = 60;
    private static final List<SingerSummoner.PendingSummon> PENDING = new ArrayList<>();
 
    private SingerSummoner() {

@@ -22,12 +22,12 @@ public final class SiftTransitionScreen extends Screen {
    }
 
    @Override
-   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphicsExtractor graphics) {
       SiftLoadingBackgroundRenderer.draw(graphics, this.width, this.height);
    }
 
    @Override
-   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor graphics) {
       graphics.centeredText(this.font, this.title, this.width / 2, this.height / 2 - 50, -1);
    }
 

@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 public final class MonarchRenderer extends GeoEntityRenderer<MonarchEntity, EntityRenderState> {
    private final boolean echoVariant;
@@ -54,8 +53,8 @@ public final class MonarchRenderer extends GeoEntityRenderer<MonarchEntity, Enti
       float yaw = pass.getOrDefaultGeckolibData(DataTickets.ENTITY_YAW, 0.0F);
       float pitch = pass.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0.0F);
       bones.ifPresent("Head", head -> {
-         head.setRotX(head.getRotX() - Mth.clamp(pitch, -35.0F, 35.0F) * (float) (Math.PI / 180.0));
-         head.setRotY(head.getRotY() + Mth.clamp(yaw, -50.0F, 50.0F) * (float) (Math.PI / 180.0));
+         head.setRotX(head.getRotX() - Math.clamp(pitch, -35.0F, 35.0F) * (float) (Math.PI / 180.0));
+         head.setRotY(head.getRotY() + Math.clamp(yaw, -50.0F, 50.0F) * (float) (Math.PI / 180.0));
       });
    }
 }
