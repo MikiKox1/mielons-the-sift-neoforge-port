@@ -23,10 +23,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.material.Fluid;
 
 public final class SiftDeferredSnifferSpawner {
-   private static final int MAX_SPAWNS_PER_TICK = 4;
-   private static final int MAX_RETRIES = 80;
-   private static final int MAX_REQUESTS_PER_TICK = 8;
-   private static final int MAX_SITES_PER_REQUEST = 16;
    private static final ConcurrentLinkedQueue<SiftDeferredSnifferSpawner.SpawnRequest> PENDING = new ConcurrentLinkedQueue<>();
 
    private SiftDeferredSnifferSpawner() {

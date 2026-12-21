@@ -32,6 +32,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HangingRootsBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.VegetationBlock;
@@ -48,13 +49,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class RiftManager {
-   private static final int REENTRY_COOLDOWN_TICKS = 100;
+   private static final int RIFT_TRANSFER_TIMEOUT_TICKS = 600;
+   private static final double RIFT_EXIT_CORRIDOR = 4.0;
    private static final Map<UUID, Long> NEXT_SPAWN = new HashMap<>();
    private static GameRule<Boolean> spawnRifts;
    private static final Map<UUID, RiftManager.Request> PENDING = new LinkedHashMap<>();
    private static final Map<UUID, RiftManager.RiftArrival> RIFT_EXIT_LATCHES = new HashMap<>();
    private static final Map<UUID, RiftManager.ExitSearch> EXIT_SEARCHES = new HashMap<>();
-   private static final int EXIT_SEARCH_COLUMNS_PER_TICK = 16;
 
    public static void registerGameRules() {
       // Called only during NeoForge's GAME_RULE RegisterEvent, while writable.
@@ -73,6 +74,7 @@ public final class RiftManager {
       long now = server.overworld().getGameTime();
       if (now % 600L == 0L) {
          PortalTransitGuard.prune(server);
+         SiftWorldStorage.pruneExpiredRoutes(server, now);
       }
 
       releaseRiftExitLatches(server);
@@ -80,7 +82,7 @@ public final class RiftManager {
       Set<UUID> visited = new HashSet<>();
 
       for (RiftEntity rift : RiftDirectory.loaded()) {
-         if (!rift.isRemoved() && !rift.isClosing()) {
+         if (!rift.isRemoved() && !rift.isClosing() && isRiftDimension(rift.level())) {
             for (Entity candidate : List.copyOf(rift.level().getEntities(rift, rift.getPortalBounds().inflate(8.0), RiftManager::traveler))) {
                Entity entity = candidate.getRootVehicle();
                UUID id = entity.getUUID();
@@ -100,6 +102,7 @@ public final class RiftManager {
       if (!server.getGameRules().get(spawnRifts)) {
          NEXT_SPAWN.clear();
       } else {
+         NEXT_SPAWN.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
          for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
             if (player.level().dimension().equals(TheSiftDimension.LEVEL_KEY) && player.isAlive()) {
                long due = NEXT_SPAWN.computeIfAbsent(player.getUUID(), id -> now + 5400L + player.getRandom().nextInt(1201));
@@ -177,6 +180,32 @@ public final class RiftManager {
       return entity.getBoundingBox().expandTowards(delta).intersects(rift.getPortalBounds());
    }
 
+   private static int side(Vec3 pos, RiftEntity rift) {
+      double offset = rift.isLongAlongX() ? pos.z - rift.getZ() : pos.x - rift.getX();
+      return offset < -1.0E-6 ? -1 : offset > 1.0E-6 ? 1 : 0;
+   }
+
+   private static int entrySide(Entity entity, RiftEntity rift) {
+      Vec3 previous = entity.oldPosition();
+      return side(previous.distanceToSqr(entity.position()) <= 256.0 ? previous : entity.position(), rift);
+   }
+
+   private static boolean stillTraversing(RiftManager.Request request) {
+      Entity entity = request.entity;
+      RiftEntity origin = request.origin;
+      AABB bounds = origin.getPortalBounds();
+      if (bounds.intersects(entity.getBoundingBox())) {
+         return true;
+      }
+
+      // A completed crossing may leave the thin Rift before its exit chunks load.
+      // Keep only the nearby far side; stepping back or away still cancels.
+      boolean alongX = origin.isLongAlongX();
+      AABB corridor = bounds.inflate(alongX ? 0.0 : RIFT_EXIT_CORRIDOR, 0.0, alongX ? RIFT_EXIT_CORRIDOR : 0.0);
+      return corridor.intersects(entity.getBoundingBox())
+         && (request.entrySide == 0 || side(entity.position(), origin) == -request.entrySide);
+   }
+
    public static boolean isTouchingRift(Entity entity) {
       for (RiftEntity rift : RiftDirectory.loaded()) {
          if (!rift.isRemoved() && rift.level() == entity.level() && rift.getPortalBounds().intersects(entity.getBoundingBox())) {
@@ -187,20 +216,33 @@ public final class RiftManager {
       return false;
    }
 
-   private static void screen(Entity entity, boolean start, boolean rift) {
-      entity.getSelfAndPassengers().forEach(e -> {
-         if (e instanceof ServerPlayer player) {
-            RiftLoadingPayload.send(player, start, rift);
-         }
+   private static List<ServerPlayer> riders(Entity entity) {
+      return entity.getSelfAndPassengers().filter(e -> e instanceof ServerPlayer).map(e -> (ServerPlayer)e).toList();
+   }
+
+   // Loading notifications belong to the queued request, not the current vehicle.
+   private static void syncScreens(RiftManager.Request request, List<ServerPlayer> players, MinecraftServer server) {
+      request.screenPlayers.removeIf(player -> {
+         if (server.getPlayerList().getPlayer(player.getUUID()) != player) return true;
+         if (players.contains(player)) return false;
+         RiftLoadingPayload.send(player, false, request.riftScreen);
+         return true;
       });
+      for (ServerPlayer player : players) {
+         if (server.getPlayerList().getPlayer(player.getUUID()) == player && request.screenPlayers.add(player)) {
+            RiftLoadingPayload.send(player, true, request.riftScreen);
+         }
+      }
    }
 
    private static void queue(Entity entity, RiftEntity origin, boolean closed, boolean riftScreen) {
       if (!PENDING.containsKey(entity.getUUID())) {
          PortalTransitGuard.block(entity);
          SiftTeleportManager.suppressUntilExit(entity);
-         screen(entity, true, riftScreen);
-         PENDING.put(entity.getUUID(), new RiftManager.Request(entity, origin, closed, riftScreen));
+         RiftManager.Request request = new RiftManager.Request(entity, origin, closed, riftScreen,
+            origin == null ? 0 : entrySide(entity, origin), entity.level().getGameTime() + RIFT_TRANSFER_TIMEOUT_TICKS, new HashSet<>());
+         PENDING.put(entity.getUUID(), request);
+         syncScreens(request, riders(entity), entity.level().getServer());
       }
    }
 
@@ -210,7 +252,7 @@ public final class RiftManager {
 
    private static void finish(MinecraftServer server, RiftManager.Request request) {
       Entity entity = request.entity;
-      List<ServerPlayer> players = entity.getSelfAndPassengers().filter(e -> e instanceof ServerPlayer).map(e -> (ServerPlayer)e).toList();
+      List<ServerPlayer> players = riders(entity);
       boolean keepLoading = false;
 
       try {
@@ -220,15 +262,16 @@ public final class RiftManager {
             }
 
             RiftEntity origin = request.origin;
-            if (origin != null && (entity.level() != origin.level()
+            if (origin != null && (!isRiftDimension(origin.level()) || entity.level() != origin.level()
                || origin.isRemoved() || origin.isClosing()
                || origin.getExpiresAt() <= origin.level().getGameTime()
-               || !touches(entity, origin))) {
-               // Searching for a counterpart may take several ticks. A player
-               // who left an expired Rift must not teleport later by surprise.
+               || request.deadline <= origin.level().getGameTime()
+               || entity.isSpectator() || !stillTraversing(request))) {
+               // Never complete a stale, expired or abandoned transfer.
                return;
             }
 
+            syncScreens(request, players, server);
             boolean intoSift = origin != null && origin.targetsSift();
             RiftManager.Destination destination = intoSift ? intoSift(server, entity, origin) : outOfSift(server, entity, origin);
             if (destination == null && EXIT_SEARCHES.containsKey(entity.getUUID())) {
@@ -237,16 +280,8 @@ public final class RiftManager {
                return;
             }
 
-            if (destination != null) {
-               Optional<Vec3> safe = SafePortalArrival.find(destination.level, entity, destination.pos);
-               if (safe.isEmpty()) {
-                  return;
-               }
-
-               destination = new RiftManager.Destination(destination.level, safe.get(), destination.fallback, destination.exit);
-            }
-
             if (destination == null || !entity.canTeleport(entity.level(), destination.level)) {
+               notifyUnavailable(players);
                return;
             }
 
@@ -295,6 +330,8 @@ public final class RiftManager {
                      player.sendSystemMessage(Component.translatable("message.the_sift.portal_closed"));
                   }
                }
+            } else {
+               notifyUnavailable(players);
             }
          } catch (RuntimeException failure) {
             TheSiftMod.LOGGER.error("Rift transfer failed", failure);
@@ -315,10 +352,14 @@ public final class RiftManager {
          if (!keepLoading) {
             EXIT_SEARCHES.remove(entity.getUUID());
 
-            for (ServerPlayer player : players) {
-               RiftLoadingPayload.send(player, false, request.riftScreen);
-            }
+            syncScreens(request, List.of(), server);
          }
+      }
+   }
+
+   private static void notifyUnavailable(List<ServerPlayer> players) {
+      for (ServerPlayer player : players) {
+         player.sendSystemMessage(Component.translatable("message.the_sift.portal_no_safe_arrival").withStyle(ChatFormatting.RED));
       }
    }
 
@@ -401,7 +442,7 @@ public final class RiftManager {
       BlockPos anchor = origin == null
          ? SiftWorldStorage.getReturnPoint(server, entity.getUUID())
             .map(SiftWorldStorage.ReturnPoint::portalBlock).orElseGet(() -> overworldAnchor(server, entity))
-         : linkedOverworld == null ? overworldAnchor(server, entity) : linkedOverworld;
+         : linkedOverworld == null ? origin.getAnchorPos() : linkedOverworld;
       long expiry = origin == null ? overworld.getGameTime() + 6000L : Math.max(overworld.getGameTime() + 20L, origin.getExpiresAt());
       Optional<RiftDirectory.Exit> existing = Optional.empty();
       boolean waitingForEntitySections = false;
@@ -498,7 +539,7 @@ public final class RiftManager {
    }
 
    private static Entity moveToDestination(Entity entity, RiftManager.Destination destination, Vec3 motion, PostTeleportTransition postTransition) {
-      Optional<Vec3> safe = SafePortalArrival.find(destination.level, entity, destination.pos);
+      Optional<Vec3> safe = SafePortalArrival.findForEntry(destination.level, entity, destination.pos);
       if (safe.isEmpty()) {
          return null;
       }
@@ -522,8 +563,12 @@ public final class RiftManager {
       }
    }
 
+   public static boolean isRiftDimension(Level level) {
+      return Level.OVERWORLD.equals(level.dimension()) || TheSiftDimension.LEVEL_KEY.equals(level.dimension());
+   }
+
    public static boolean tryPlaceCreativeRift(ServerLevel level, BlockPos pos, boolean alongX) {
-      if (!space(level, pos, alongX)) {
+      if (!isRiftDimension(level) || !space(level, pos, alongX)) {
          return false;
       }
 
@@ -567,9 +612,12 @@ public final class RiftManager {
          boolean supported = false;
 
          for (int gap = 1; gap <= 3; gap++) {
-            BlockState under = level.getBlockState(base.below(gap));
+            BlockPos floor = base.below(gap);
+            BlockState under = level.getBlockState(floor);
             if (!under.isAir() && !plant(under)) {
-               supported = true;
+               supported = !SafePortalArrival.hazardous(under) &&
+                  (under.is(Blocks.WATER) && under.getFluidState().isSource()
+                     || under.getFluidState().isEmpty() && !under.getCollisionShape(level, floor).isEmpty());
                break;
             }
          }
@@ -701,7 +749,7 @@ public final class RiftManager {
                this.next++;
             } else {
                if (!RiftManager.columnReady(level, x, z)) {
-                  level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, new ChunkPos(x >> 4, z >> 4), 1);
+                  level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, new ChunkPos(x >> 4, z >> 4), 2);
                   return Optional.empty();
                }
 
@@ -720,7 +768,7 @@ public final class RiftManager {
    private record Placement(BlockPos base, boolean alongX) {
    }
 
-   private record Request(Entity entity, RiftEntity origin, boolean closedPortal, boolean riftScreen) {
+   private record Request(Entity entity, RiftEntity origin, boolean closedPortal, boolean riftScreen, int entrySide, long deadline, Set<ServerPlayer> screenPlayers) {
    }
 
    private record RiftArrival(ResourceKey<Level> dimension, Vec3 pos, long cooldownUntil) {

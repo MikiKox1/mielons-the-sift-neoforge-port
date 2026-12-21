@@ -5,7 +5,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.core.BlockPos;
 
 public final class SiftFeaturePlacementGuard {
-   private static final int PORTAL_MARGIN = 15;
    private static volatile SiftFeaturePlacementGuard.ProtectedRectangle portalRectangle;
    private static volatile SiftFeaturePlacementGuard.PortalVolume portalVolume;
 

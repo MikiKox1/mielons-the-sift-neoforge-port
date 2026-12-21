@@ -2,11 +2,13 @@ package mielon.thesift.client.compat;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import java.lang.reflect.Method;
-import java.util.Locale;
+import java.util.regex.Pattern;
 import mielon.thesift.TheSiftMod;
 import net.neoforged.fml.ModList;
 
 public final class SiftShaderCompat {
+   private static final Pattern PHOTON_PACK_NAME = Pattern.compile("(?:^|[^a-z0-9])photon(?:$|[^a-z0-9])", Pattern.CASE_INSENSITIVE);
+   private static final Pattern COMPLEMENTARY_PACK_NAME = Pattern.compile("(?:^|[^a-z0-9])complementary(?:unbound|reimagined|shaders)?(?:$|[^a-z0-9])", Pattern.CASE_INSENSITIVE);
    private static boolean initialized;
    private static boolean irisPresent;
    private static Object irisApi;
@@ -97,11 +99,11 @@ public final class SiftShaderCompat {
    }
 
    public static boolean isPhotonShaderPackSelected() {
-      return currentPackName().toLowerCase(Locale.ROOT).startsWith("photon");
+      return PHOTON_PACK_NAME.matcher(currentPackName()).find();
    }
 
    public static boolean isComplementaryShaderPackSelected() {
-      return currentPackName().toLowerCase(Locale.ROOT).startsWith("complementary");
+      return COMPLEMENTARY_PACK_NAME.matcher(currentPackName()).find();
    }
 
    private static Object enumValue(Class<?> enumClass, String name) {

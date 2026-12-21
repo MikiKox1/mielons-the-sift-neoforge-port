@@ -13,9 +13,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets = "net.irisshaders.iris.uniforms.WorldTimeUniforms", remap = false)
 public abstract class IrisWorldTimeUniformsMixin {
-   private static final int SHADER_DAY_TIME = 3000;
-   private static final int SHADER_NIGHT_TIME = 18000;
-   private static final int VANILLA_DAY_LENGTH = 24000;
 
    @Inject(method = "getWorldDayTime()I", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
    private static void theSift$mapWorldTime(CallbackInfoReturnable<Integer> cir) {

@@ -21,10 +21,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class SiftPortalBlockEntity extends TheEndPortalBlockEntity {
-   private static final int ANIMATION_NONE = 0;
-   private static final int ANIMATION_GROWING = 1;
-   private static final int ANIMATION_CLOSING = 2;
-   private static final int ANIMATION_FORMING = 3;
    private boolean mainPortalAxisChecked;
    private int animationMode = 0;
    private long[] animationQueue = new long[0];

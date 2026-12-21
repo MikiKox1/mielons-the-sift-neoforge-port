@@ -1,0 +1,80 @@
+name: Bug report
+description: Report a bug in the NeoForge port.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check existing issues before submitting a report.
+        Include the exact versions you are using. Remove personal information from any logs you share.
+  - type: dropdown
+    id: minecraft
+    attributes:
+      label: Minecraft version
+      options:
+        - "26.1.2"
+        - "26.2"
+        - "26.3"
+        - "26.4.1"
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: mod_version
+    attributes:
+      label: Mod version
+      description: Enter the version of the NeoForge port you installed.
+    validations:
+      required: true
+  - type: input
+    id: neoforge
+    attributes:
+      label: NeoForge version
+    validations:
+      required: true
+  - type: input
+    id: geckolib
+    attributes:
+      label: GeckoLib version
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Singleplayer
+        - Dedicated server
+        - Both
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: List the steps needed to trigger the issue. If it happens randomly, describe when it occurs.
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods and shaders
+      description: List any relevant mods or shaderpacks. Mention whether the issue also happens without them, if you know.
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: Attach relevant latest.log, crash reports, screenshots, or videos if available.
+    validations:
+      required: false

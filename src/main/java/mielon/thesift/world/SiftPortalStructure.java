@@ -42,10 +42,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.phys.AABB;
 
 public final class SiftPortalStructure {
-   private static final Identifier TEMPLATE_ID = Identifier.fromNamespaceAndPath("the_sift", "main_portal");
-   private static final int SIZE_X = 9;
-   private static final int SIZE_Y = 19;
-   private static final int SIZE_Z = 40;
    private static final BlockPos MARKER_RELATIVE = new BlockPos(3, 4, 19);
    private static final BlockPos PLAYER_RELATIVE = new BlockPos(3, 5, 19);
    private static final int STRUCTURE_GROUND_RELATIVE_Y = MARKER_RELATIVE.getY() - 4;
@@ -360,15 +356,8 @@ public final class SiftPortalStructure {
    };
    private static final SiftPortalStructure.ProfilePoint[] GROUND_POINTS = collectProfilePoints(GROUND_PROFILE);
    private static final SiftPortalStructure.ProfilePoint[] CLIFF_POINTS = collectProfilePoints(CLIFF_PROFILE);
-   private static final int BLEND_RADIUS = 52;
    private static final int FOUNDATION_BLEND_RADIUS = 15;
    private static final int SEARCH_RADIUS = 96;
-   private static final int COARSE_STEP = 16;
-   private static final int REFINE_RADIUS = 16;
-   private static final int REFINE_STEP = 4;
-   private static final int OUTER_SAMPLE_MARGIN = 12;
-   private static final int FEATURE_CLEAR_MARGIN = 15;
-   private static final int PORTAL_BUILD_FLAGS = 48;
    private static final ThreadLocal<Map<Long, Integer>> HEIGHT_CACHE = new ThreadLocal<>();
 
    public static void prepare(MinecraftServer server) {

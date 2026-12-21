@@ -135,6 +135,8 @@
   "item.the_sift.sift_rift": "Szczelina Siftu",
   "message.the_sift.rift_no_exit": "Nie udało się otworzyć szczeliny w rozsądnej odległości",
   "message.the_sift.rift_no_space": "Za mało miejsca na umieszczenie szczeliny",
+  "message.the_sift.rift_wrong_dimension": "Szczeliny można umieszczać tylko w Nadświecie lub w Sifcie",
+  "message.the_sift.portal_no_safe_arrival": "Nie znaleziono bezpiecznego miejsca wyjścia. Odejdź od portalu i spróbuj ponownie.",
   "message.the_sift.portal_closed": "Portal, przez który wszedłeś do Siftu, został zamknięty podczas twojej eksploracji",
   "entity.the_sift.rift": "Szczelina Siftu",
   "entity.the_sift.mini_rift": "Mała szczelina",

@@ -50,9 +50,6 @@ public final class NesterEntity extends Monster implements GeoEntity {
    public static final float WIDTH = 0.95F;
    public static final float HEIGHT = 2.25F;
    public static final float EYE_HEIGHT = 2.06F;
-   private static final int WARNING_TICKS = 32;
-   private static final int RAM_TICKS = 8;
-   private static final int RAM_DAMAGE_TICK = 2;
    private static final EntityDataAccessor<Integer> DATA_ACTION = SynchedEntityData.defineId(NesterEntity.class, EntityDataSerializers.INT);
    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");

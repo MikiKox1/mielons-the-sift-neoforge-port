@@ -25,9 +25,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 
 public final class AbandonedMainPortalFeature extends Feature<NoneFeatureConfiguration> {
-   private static final int MAX_RELIEF = 18;
    private static final int FOUNDATION_BLEND_RADIUS = 12;
-   private static final int MAX_EARTHWORK = 8;
 
    public AbandonedMainPortalFeature() {
       super(NoneFeatureConfiguration.CODEC);

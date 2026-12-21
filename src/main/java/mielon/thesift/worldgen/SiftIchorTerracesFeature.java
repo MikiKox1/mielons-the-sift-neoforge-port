@@ -19,7 +19,6 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class SiftIchorTerracesFeature extends Feature<NoneFeatureConfiguration> {
-   private static final int RAVINE_WATER_Y = 44;
 
    public SiftIchorTerracesFeature() {
       super(NoneFeatureConfiguration.CODEC);

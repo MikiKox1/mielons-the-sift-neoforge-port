@@ -32,21 +32,8 @@ import org.joml.Matrix4fc;
 import org.joml.Vector4f;
 
 public final class SiftProceduralSkyRenderer {
-   private static final int AZIMUTH_SEGMENTS = 192;
-   private static final int ELEVATION_SEGMENTS = 112;
    private static final int VERTEX_COUNT = 86016;
    private static final float RADIUS = 99.0F;
-   private static final float TAU = (float) (Math.PI * 2);
-   private static final float ART_BOTTOM_DEGREES = -14.0F;
-   private static final float ART_TOP_DEGREES = 90.0F;
-   private static final float DOME_BOTTOM_DEGREES = -90.0F;
-   private static final int BASE_THRIVE = 6;
-   private static final int BASE_DAY = 0;
-   private static final int BASE_NIGHT = 1;
-   private static final int FAR_DAY = 2;
-   private static final int FAR_NIGHT = 3;
-   private static final int NEAR_DAY = 4;
-   private static final int NEAR_NIGHT = 5;
    private static final GpuBuffer[] BUFFERS = new GpuBuffer[8];
    private static final RenderPipeline SKY_PIPELINE = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
          .withLocation(Identifier.fromNamespaceAndPath("the_sift", "pipeline/procedural_sky"))

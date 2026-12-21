@@ -60,12 +60,8 @@ public final class StalkerEntity extends Monster implements GeoEntity {
    public static final float EYE_HEIGHT = 2.125F;
    private static final double MOVEMENT_SPEED = 0.35;
    private static final double CHASE_SPEED = 1.2;
-   private static final double CLAW_REACH = 0.85;
    public static final float CLAW_DAMAGE = 4.0F;
    public static final float LOW_HEALTH = 12.0F;
-   private static final int COMBO_LENGTH = 8;
-   private static final int FIRST_CUT = 4;
-   private static final int SECOND_CUT = 8;
    private static final ThreadLocal<LivingEntity> FIRST_CLAW_TARGET = new ThreadLocal<>();
    private static final EntityDataAccessor<Boolean> DASHING = SynchedEntityData.defineId(StalkerEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Float> DASH_YAW = SynchedEntityData.defineId(StalkerEntity.class, EntityDataSerializers.FLOAT);
