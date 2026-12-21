@@ -2,7 +2,7 @@
 
 ## 2.0.6
 
-- Added Argentine Spanish, translated by Rafacraft.
+- Added Argentine Spanish localization.
 - Weather in The Sift is now independent of the Overworld.
 - Rifts use matching 1:1 coordinates, remember their paired exits and choose safe arrival positions when an exit is missing. Return trips also handle unloaded chunks and passengers.
 - Updated Pitcher Pod and other vegetation placement to keep plants attached to their supporting blocks.
