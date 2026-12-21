@@ -23,6 +23,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.OptionalInt;
 import java.util.OptionalDouble;
+import mielon.thesift.TheSiftMod;
 import mielon.thesift.client.compat.SiftShaderCompat;
 import mielon.thesift.client.compat.SiftSkyShaderCompat;
 import mielon.thesift.world.SiftTides;
@@ -49,13 +50,6 @@ public final class SiftProceduralSkyRenderer {
    private static final float ART_BOTTOM_DEGREES = -14.0F;
    private static final float ART_TOP_DEGREES = 90.0F;
    private static final float DOME_BOTTOM_DEGREES = -90.0F;
-   private static final int BASE_THRIVE = 6;
-   private static final int BASE_DAY = 0;
-   private static final int BASE_NIGHT = 1;
-   private static final int FAR_DAY = 2;
-   private static final int FAR_NIGHT = 3;
-   private static final int NEAR_DAY = 4;
-   private static final int NEAR_NIGHT = 5;
    private static final GpuBuffer[] BUFFERS = new GpuBuffer[8];
    private static final int UV_WIDTH = 512;
    private static final int UV_HEIGHT = 256;
@@ -65,6 +59,7 @@ public final class SiftProceduralSkyRenderer {
    private static final int[] SHADER_ORDER = {0, 1, 6, 2, 3, 4, 5, 7};
    private static GpuBuffer TEXTURED_DOME_BUFFER;
    private static boolean photonSkyQueued;
+   private static boolean warnedMissingFinalHook;
    private static ClientLevel photonSkyLevel;
    private static AutoStorageIndexBuffer photonSkyQuadIndices;
    private static String queuedShaderPack = "";
@@ -151,6 +146,11 @@ public final class SiftProceduralSkyRenderer {
    }
 
    private static void queuePhoton(PoseStack poses, ClientLevel level, AutoStorageIndexBuffer quadIndices) {
+      if (!warnedMissingFinalHook && photonSkyQueued && photonSkyLevel == level
+         && queuedShaderPack.equals(SiftShaderCompat.activeShaderPackName())) {
+         warnedMissingFinalHook = true;
+         TheSiftMod.LOGGER.warn("The Sift sky was not consumed by Iris final rendering; check Iris compatibility.");
+      }
       photonSkyQueued = true;
       photonSkyLevel = level;
       photonSkyQuadIndices = quadIndices;

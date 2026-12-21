@@ -31,6 +31,10 @@ public final class SiftRiftItem extends Item {
       Player player = context.getPlayer();
       if (player != null && player.getAbilities().instabuild) {
          if (context.getLevel() instanceof ServerLevel level) {
+            if (!RiftManager.isRiftDimension(level)) {
+               player.sendOverlayMessage(Component.translatable("message.the_sift.rift_wrong_dimension"));
+               return InteractionResult.FAIL;
+            }
             BlockPos var6 = context.getClickedPos().relative(context.getClickedFace());
             boolean longAlongX = RiftManager.axisFromFacing(context.getHorizontalDirection());
             if (RiftManager.tryPlaceCreativeRift(level, var6, longAlongX)) {

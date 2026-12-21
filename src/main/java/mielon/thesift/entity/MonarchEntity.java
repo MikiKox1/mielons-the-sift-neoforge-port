@@ -86,7 +86,6 @@ public final class MonarchEntity extends Monster implements GeoEntity {
    public static final int BOSS_BAR_COLOR = 5220233;
    private static final double MOVEMENT_SPEED = 0.27;
    private static final double CHASE_SPEED = 1.1;
-   private static final double DESPERATE_CHASE_SPEED = 1.3;
    public static final int OPENING_RISE = 0;
    public static final int OPENING_VOLLEY = 1;
    public static final int DIVE_WINDUP = 2;

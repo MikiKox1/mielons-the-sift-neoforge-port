@@ -59,7 +59,6 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class SingerEntity extends PathfinderMob implements GeoEntity {
-   private static final String CONTROLLER = "singer_sequence";
    private static final EntityDataAccessor<Boolean> DATA_SEQUENCE_STARTED = SynchedEntityData.defineId(SingerEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Integer> DATA_SEQUENCE_TICK = SynchedEntityData.defineId(SingerEntity.class, EntityDataSerializers.INT);
    private static final EntityDataAccessor<Boolean> DATA_SOUL_EVENT = SynchedEntityData.defineId(SingerEntity.class, EntityDataSerializers.BOOLEAN);
@@ -71,17 +70,8 @@ public class SingerEntity extends PathfinderMob implements GeoEntity {
    private static final RawAnimation EVENT_IDLE = RawAnimation.begin().thenLoop("idle");
    private static final EntityDataAccessor<Boolean> DATA_HOLDING_SOUL = SynchedEntityData.defineId(SingerEntity.class, EntityDataSerializers.BOOLEAN);
    private static final RawAnimation BARTER_HOLD = RawAnimation.begin().thenLoop("barter_hold");
-   private static final int BARTER_HIDE_TICK = 40;
    private static final RawAnimation EVENT_RECEIVE = RawAnimation.begin().thenPlay("receive_soul");
    private static final RawAnimation EVENT_DISAPPEAR = RawAnimation.begin().thenPlay("disappear");
-   private static final int SOUL_TRANSFER_TICK = 22;
-   private static final int WARDEN_DIGGING_PARTICLES_PER_TICK = 30;
-   private static final int WARDEN_DIGGING_PARTICLE_DURATION_TICKS = 90;
-   private static final float WARDEN_DIGGING_PARTICLE_OFFSET = 0.7F;
-   private static final int HORN_SEARCH_RADIUS = 20;
-   private static final int MAX_HORN_TARGETS = 8;
-   private static final double SOUND_WAVE_SPEED = 0.6;
-   private static final double SINGER_HEAD_Y_OFFSET = 3.0;
    private static final int[] SOUND_WAVE_TICKS = new int[]{
       secondsToTicks(0.16666666666666666),
       secondsToTicks(1.25),

@@ -23,7 +23,6 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class IchorLakeFeature extends Feature<NoneFeatureConfiguration> {
-   private static final int MAX_SAFE_EXTENT = 24;
 
    public IchorLakeFeature() {
       super(NoneFeatureConfiguration.CODEC);

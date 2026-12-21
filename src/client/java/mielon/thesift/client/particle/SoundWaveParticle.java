@@ -13,7 +13,6 @@ import org.joml.Vector3f;
 public class SoundWaveParticle extends SingleQuadParticle {
    private static final float BASE_SIZE = 0.45F;
    private static final double SPEED = 1.5;
-   private static final float FADE_START = 0.78F;
    private final Vector3f direction;
    private final float startSize;
    private final int travelLifetime;

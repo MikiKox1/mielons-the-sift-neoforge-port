@@ -13,8 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
 
 public final class SonorousIgnition {
-   private static final int TICKS_BEFORE_BURST = 10;
-   private static final int TICKS_AFTER_BURST_BEFORE_AUTOPLAY = 20;
    private static final List<SonorousIgnition.Pending> PENDING = new ArrayList<>();
 
    private SonorousIgnition() {

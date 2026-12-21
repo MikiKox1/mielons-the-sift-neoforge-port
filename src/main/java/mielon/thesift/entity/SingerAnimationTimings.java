@@ -8,8 +8,6 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 public record SingerAnimationTimings(int appearTicks, int singTicks, int disappearTicks) {
-   private static final String RESOURCE = "/assets/the_sift/geckolib/animations/entity/singer.animation.json";
-   private static final int FALLBACK_TICKS = 20;
 
    public static SingerAnimationTimings load() {
       try (InputStream stream = SingerAnimationTimings.class.getResourceAsStream("/assets/the_sift/geckolib/animations/entity/singer.animation.json")) {

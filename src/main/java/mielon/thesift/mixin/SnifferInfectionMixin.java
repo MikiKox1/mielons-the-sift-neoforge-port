@@ -33,8 +33,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Sniffer.class)
 public abstract class SnifferInfectionMixin implements SnifferInfectionAccess {
    @Unique
-   private static final int THE_SIFT$CONVERSION_TICKS = 600;
-   @Unique
    private static final ResourceKey<LootTable> THE_SIFT$DARK_DIGGING_LOOT = ResourceKey.create(
       Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("the_sift", "gameplay/dark_sniffer_digging")
    );
@@ -46,8 +44,6 @@ public abstract class SnifferInfectionMixin implements SnifferInfectionAccess {
    private int theSift$infectionTicks;
    @Unique
    private int theSift$fleeCooldown;
-   @Unique
-   private static final double THE_SIFT$DARK_SNIFFER_FLEE_RANGE = 20.0;
 
    @Redirect(
       method = "canDig(Lnet/minecraft/core/BlockPos;)Z",

@@ -22,12 +22,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Warden.class)
 public abstract class WardenDarkSnifferMixin implements WardenPettingAccess {
    @Unique
-   private static final double THE_SIFT$SEARCH_RANGE = 18.0;
-   @Unique
-   private static final double THE_SIFT$PETTING_DISTANCE_SQUARED = 12.25;
-   @Unique
-   private static final int THE_SIFT$PETTING_DURATION = 100;
-   @Unique
    private DarkSnifferEntity theSift$pettingTarget;
    @Unique
    private int theSift$pettingTicks;

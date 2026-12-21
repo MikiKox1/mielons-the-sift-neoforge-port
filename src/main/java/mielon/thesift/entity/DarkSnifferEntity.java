@@ -39,20 +39,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class DarkSnifferEntity extends Sniffer {
-   private static final double AGGRO_RANGE = 32.0;
-   private static final double ATTACK_REACH = 3.15;
-   private static final int ATTACK_COOLDOWN_TICKS = 24;
-   private static final int SONIC_WINDUP_TICKS = 10;
-   private static final int SONIC_COOLDOWN_TICKS = 100;
-   private static final int SONIC_MIN_OUT_OF_REACH_TICKS = 8;
-   private static final double SONIC_MIN_DISTANCE = 5.0;
-   private static final double SONIC_WAVE_SPEED = 1.5;
-   private static final double SONIC_HIT_RADIUS = 0.8;
-   private static final double SONIC_OVERSHOOT_DISTANCE = 7.5;
-   private static final double SONIC_MAX_LEAD_TICKS = 20.0;
-   private static final double SONIC_PULL_STRENGTH = 0.3;
-   private static final double NORMAL_SPEED = 0.1;
-   private static final double WARDEN_CHASE_SPEED = 1.2;
    private int targetRefreshCooldown;
    private int pathRefreshCooldown;
    private int attackCooldown;

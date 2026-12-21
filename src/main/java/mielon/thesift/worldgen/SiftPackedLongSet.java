@@ -3,7 +3,6 @@ package mielon.thesift.worldgen;
 import java.util.function.LongConsumer;
 
 final class SiftPackedLongSet {
-   private static final float LOAD_FACTOR = 0.65F;
    private long[] keys;
    private int mask;
    private int maxFill;

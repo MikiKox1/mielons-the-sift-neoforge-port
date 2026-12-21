@@ -8,7 +8,6 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class SiftLavaFloorFeature extends Feature<NoneFeatureConfiguration> {
-   private static final int LAVA_SURFACE_Y = 11;
 
    public SiftLavaFloorFeature() {
       super(NoneFeatureConfiguration.CODEC);
