@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SculkBlock;
@@ -43,10 +42,6 @@ public final class RoyalSculkBlock extends SculkBlock {
    @Override
    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
       refresh(level, pos);
-   }
-
-   @Override
-   public void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack tool, boolean dropExperience) {
    }
 
    public static void refresh(ServerLevel level, BlockPos pos) {

@@ -54,7 +54,7 @@ public final class SiftIchorCaveSpringFeature implements Feature {
             }
 
             if (rockCount == 4 && holeCount == 1) {
-               level.setBlock(origin, ModFluids.ICHOR.getSource(true).createLegacyBlock(), 2);
+               level.setBlock(origin, ModFluids.ICHOR.getSource().createLegacyBlock(), 2);
                level.scheduleTick(origin, ModFluids.ICHOR, 0);
                return true;
             } else {

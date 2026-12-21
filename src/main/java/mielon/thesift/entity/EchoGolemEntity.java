@@ -72,8 +72,6 @@ import net.minecraft.world.phys.HitResult.Type;
 public final class EchoGolemEntity extends AbstractGolem implements GeoEntity {
    private static final Map<Long, UUID> SOUL_RESERVATIONS = new HashMap<>();
    private static final Map<Long, EchoGolemEntity.SoulFailureMemory> SOUL_FAILURE_MEMORY = new HashMap<>();
-   private static final int MAX_NEW_PATHS_PER_SERVER_TICK = 2;
-   private static final int MAX_CRITICAL_EXIT_PATHS_PER_SERVER_TICK = 1;
    private static long pathBudgetTick = Long.MIN_VALUE;
    private static int pathsUsedThisTick;
    private static int criticalExitPathsUsedThisTick;
@@ -157,7 +155,7 @@ public final class EchoGolemEntity extends AbstractGolem implements GeoEntity {
       this.explorationHeading = this.random.nextDouble() * Math.PI * 2.0;
       this.explorationTurnTicks = 900 + this.random.nextInt(901);
       this.setPathfindingMalus(PathType.LEAVES, 0.0F);
-      this.setPathfindingMalus(PathType.COCOA, 0.0F);
+      this.setPathfindingMalus(PathType.AVOID_IN_AIR, 0.0F);
       this.setPathfindingMalus(PathType.DAMAGE_CAUTIOUS, 0.0F);
       this.nearbySoulScanCooldown = 1 + this.random.nextInt(20);
       this.landmarkCooldown = 1 + this.random.nextInt(45);
@@ -235,7 +233,7 @@ public final class EchoGolemEntity extends AbstractGolem implements GeoEntity {
    }
 
    public EchoGolemEntity.MissionState missionState() {
-      int index = Mth.clamp(this.entityData.get(DATA_MISSION_STATE), 0, EchoGolemEntity.MissionState.values().length - 1);
+      int index = Math.clamp(this.entityData.get(DATA_MISSION_STATE), 0, EchoGolemEntity.MissionState.values().length - 1);
       return EchoGolemEntity.MissionState.values()[index];
    }
 
@@ -2017,7 +2015,7 @@ public final class EchoGolemEntity extends AbstractGolem implements GeoEntity {
    @Override
    protected void readAdditionalSaveData(ValueInput input) {
       super.readAdditionalSaveData(input);
-      int state = Mth.clamp(input.getIntOr("mission_state", 0), 0, EchoGolemEntity.MissionState.values().length - 1);
+      int state = Math.clamp(input.getIntOr("mission_state", 0), 0, EchoGolemEntity.MissionState.values().length - 1);
       this.entityData.set(DATA_MISSION_STATE, state);
       this.entityData.set(DATA_HAS_SOUL, input.getBooleanOr("has_soul", false));
       this.stateTicks = Math.max(0, input.getIntOr("state_ticks", 0));

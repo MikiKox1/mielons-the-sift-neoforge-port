@@ -8,7 +8,6 @@ import mielon.thesift.entity.StalkerEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 public final class StalkerRenderer extends GeoEntityRenderer<StalkerEntity, EntityRenderState> {
    public StalkerRenderer(Context context) {
@@ -30,8 +29,8 @@ public final class StalkerRenderer extends GeoEntityRenderer<StalkerEntity, Enti
       float yaw = pass.getOrDefaultGeckolibData(DataTickets.ENTITY_YAW, 0.0F);
       float pitch = pass.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0.0F);
       bones.ifPresent("Head", head -> {
-         head.setRotX(head.getRotX() - Mth.clamp(pitch, -25.0F, 25.0F) * (float) (Math.PI / 180.0));
-         head.setRotY(head.getRotY() + Mth.clamp(yaw, -40.0F, 40.0F) * (float) (Math.PI / 180.0));
+         head.setRotX(head.getRotX() - Math.clamp(pitch, -25.0F, 25.0F) * (float) (Math.PI / 180.0));
+         head.setRotY(head.getRotY() + Math.clamp(yaw, -40.0F, 40.0F) * (float) (Math.PI / 180.0));
       });
    }
 }

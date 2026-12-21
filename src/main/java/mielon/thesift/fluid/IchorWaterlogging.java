@@ -25,7 +25,6 @@ public final class IchorWaterlogging {
    private static final Identifier STORAGE_ID = Identifier.fromNamespaceAndPath("the_sift", "ichorlogged_blocks");
    private static final Map<LevelAccessor, Set<Long>> POSITIONS = Collections.synchronizedMap(new WeakHashMap<>());
    private static final Map<ServerLevel, Iterator<Long>> MIGRATION_CURSORS = new WeakHashMap<>();
-   private static final int MIGRATION_BUDGET = 128;
    private static boolean loaded;
    private static boolean dirty;
    private static int saveCooldown;

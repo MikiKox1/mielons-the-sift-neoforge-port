@@ -2,7 +2,7 @@ package mielon.thesift.item;
 
 import java.util.function.Consumer;
 import mielon.thesift.fluid.IchorRegeneration;
-import mielon.thesift.fluid.ModFluids;
+import mielon.thesift.fluid.IchorWaterlogging;
 import mielon.thesift.sound.ModSounds;
 import mielon.thesift.platform.NeoEvents.UseItemCallback;
 import net.minecraft.ChatFormatting;
@@ -72,7 +72,7 @@ public final class IchorBottleItem extends Item {
 
          BlockPos pos = hit.getBlockPos();
          FluidState fluid = level.getFluidState(pos);
-         if (!fluid.isSource() || !fluid.getType().isSame(ModFluids.ICHOR)) {
+         if (!fluid.isSource() || !IchorWaterlogging.isIchor(fluid.getType())) {
             return InteractionResult.PASS;
          }
 

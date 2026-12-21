@@ -16,7 +16,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.Item.Properties;
-import net.minecraft.world.item.ProjectileItem.DispenseConfig;
 import net.minecraft.world.level.Level;
 
 public final class PollinatorDroolItem extends Item implements ProjectileItem {
@@ -30,11 +29,6 @@ public final class PollinatorDroolItem extends Item implements ProjectileItem {
       projectile.setPlayerThrown();
       projectile.setPos(position.x(), position.y(), position.z());
       return projectile;
-   }
-
-   @Override
-   public DispenseConfig createDispenseConfig() {
-      return DispenseConfig.builder().power(0.8F).build();
    }
 
    @Override

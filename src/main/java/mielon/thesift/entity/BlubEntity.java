@@ -77,13 +77,6 @@ public final class BlubEntity extends TamableAnimal implements GeoEntity {
    public static final float WIDTH = 0.665F;
    public static final float HEIGHT = 0.875F;
    public static final float EYE_HEIGHT = 0.4375F;
-   private static final double PACK_ALERT_RANGE = 16.0;
-   private static final int PACK_ANGER_TICKS = 600;
-   private static final int FLAPPING_TICKS = 20;
-   private static final int MAX_TOWER_SIZE = 5;
-   private static final double TOWER_STEP_HEIGHT = 0.546875;
-   private static final String BODY_CONTROLLER = "body";
-   private static final String HAPPY_TRIGGER = "happy";
    private static final EntityDataAccessor<Boolean> DATA_FLAPPING = SynchedEntityData.defineId(BlubEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Boolean> DATA_SITTING = SynchedEntityData.defineId(BlubEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(BlubEntity.class, EntityDataSerializers.INT);
@@ -416,8 +409,8 @@ public final class BlubEntity extends TamableAnimal implements GeoEntity {
    protected void readAdditionalSaveData(ValueInput input) {
       super.readAdditionalSaveData(input);
       this.setVariant(BlubVariant.fromName(input.getStringOr("TheSiftBlubVariant", "default")));
-      this.stackCooldownTicks = Mth.clamp(input.getIntOr("TheSiftStackCooldown", 0), 0, 2400);
-      this.towerStayTicks = Mth.clamp(input.getIntOr("TheSiftTowerStay", 0), 0, 1400);
+      this.stackCooldownTicks = Math.clamp(input.getIntOr("TheSiftStackCooldown", 0), 0, 2400);
+      this.towerStayTicks = Math.clamp(input.getIntOr("TheSiftTowerStay", 0), 0, 1400);
       this.angerTicks = Math.max(0, input.getIntOr("TheSiftAngerTicks", 0));
       this.angerTargetId = input.getString("TheSiftAngryAt").flatMap(value -> {
          try {
@@ -697,7 +690,7 @@ public final class BlubEntity extends TamableAnimal implements GeoEntity {
 
    private double hoppingAnimationSpeed() {
       double horizontalSpeed = Math.sqrt(this.getDeltaMovement().horizontalDistanceSqr());
-      return Mth.clamp(1.0 + horizontalSpeed * 0.5, 1.0, 1.2);
+      return Math.clamp(1.0 + horizontalSpeed * 0.5, 1.0, 1.2);
    }
 
    @Override
@@ -1117,7 +1110,7 @@ public final class BlubEntity extends TamableAnimal implements GeoEntity {
          double landingY = top.getY() + 0.546875;
          if (this.jumped) {
             Vec3 motion = BlubEntity.this.getDeltaMovement();
-            BlubEntity.this.setDeltaMovement(Mth.clamp(dx * 0.18, -0.2, 0.2), motion.y, Mth.clamp(dz * 0.18, -0.2, 0.2));
+            BlubEntity.this.setDeltaMovement(Math.clamp(dx * 0.18, -0.2, 0.2), motion.y, Math.clamp(dz * 0.18, -0.2, 0.2));
             if (motion.y <= 0.0 && horizontalDistance < 0.0625 && Math.abs(BlubEntity.this.getY() - landingY) < 0.22) {
                if (BlubEntity.this.startRiding(top)) {
                   top.positionRider(BlubEntity.this);

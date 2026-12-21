@@ -2,7 +2,6 @@ package mielon.thesift.client.mixin;
 
 import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.math.Axis;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import mielon.thesift.client.compat.SiftShaderCompat;
@@ -34,8 +33,8 @@ public abstract class SiftSkyRendererMixin {
    @Invoker("renderSunriseAndSunset")
    public abstract void theSift$vanillaSunrise(RenderPass var1, PoseStack var2, float var3, Vector4fc var4);
 
-   @Inject(method = "render", at = @At("HEAD"))
-   private void theSift$prepareSkyBuffers(GpuBufferSlice skyFog, SkyRenderState state, CallbackInfo ci) {
+   @Inject(method = "prepare", at = @At("TAIL"))
+   private void theSift$prepareSkyBuffers(SkyRenderState state, CallbackInfo ci) {
       ClientLevel level = Minecraft.getInstance().level;
       if (level != null && level.dimension().equals(TheSiftDimension.LEVEL_KEY)) {
          SiftProceduralSkyRenderer.prepareBuffers(this.quadIndices);

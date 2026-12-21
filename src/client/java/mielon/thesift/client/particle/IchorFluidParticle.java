@@ -1,6 +1,6 @@
 package mielon.thesift.client.particle;
 
-import mielon.thesift.fluid.ModFluids;
+import mielon.thesift.fluid.IchorWaterlogging;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
@@ -41,9 +41,9 @@ public final class IchorFluidParticle {
       float saturation = vivid ? 1.18F : 1.04F;
       float average = (red + green + blue) / 3.0F;
       particle.setColor(
-         Mth.clamp(average + (red - average) * saturation, 0.0F, 1.0F),
-         Mth.clamp(average + (green - average) * saturation, 0.0F, 1.0F),
-         Mth.clamp(average + (blue - average) * saturation, 0.0F, 1.0F)
+         Math.clamp(average + (red - average) * saturation, 0.0F, 1.0F),
+         Math.clamp(average + (green - average) * saturation, 0.0F, 1.0F),
+         Math.clamp(average + (blue - average) * saturation, 0.0F, 1.0F)
       );
    }
 
@@ -73,7 +73,7 @@ public final class IchorFluidParticle {
             this.yd *= 0.85F;
             this.zd *= 0.85F;
             Fluid fluid = this.level.getFluidState(BlockPos.containing(this.x, this.y, this.z)).getType();
-            if (fluid != ModFluids.ICHOR && fluid != ModFluids.FLOWING_ICHOR) {
+            if (!IchorWaterlogging.isIchor(fluid)) {
                this.remove();
             }
          }

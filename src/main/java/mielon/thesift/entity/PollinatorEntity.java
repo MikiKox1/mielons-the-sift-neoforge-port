@@ -257,7 +257,7 @@ public final class PollinatorEntity extends Monster implements GeoEntity {
       controllers.add(new AnimationController("body", 3, state -> {
          AnimationController<PollinatorEntity> controller = state.controller();
          boolean moving = this.getDeltaMovement().horizontalDistanceSqr() > 0.001;
-         controller.setAnimationSpeed(moving ? Mth.clamp(1.0 + this.getDeltaMovement().horizontalDistance() * 3.0, 1.0, 1.6) : 1.0);
+         controller.setAnimationSpeed(moving ? Math.clamp(1.0 + this.getDeltaMovement().horizontalDistance() * 3.0, 1.0, 1.6) : 1.0);
          controller.setAnimation(moving ? WALK : IDLE);
          return PlayState.CONTINUE;
       }));

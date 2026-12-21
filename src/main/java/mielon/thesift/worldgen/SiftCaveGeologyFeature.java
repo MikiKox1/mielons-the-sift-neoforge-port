@@ -39,7 +39,7 @@ public final class SiftCaveGeologyFeature implements Feature {
          rockSections[index] = !sections[index].hasOnlyAir() && sections[index].maybeHas(SiftCaveGeologyFeature::isRock);
       }
 
-      SiftBiomeSampler biomes = new SiftBiomeSampler(level, minX, minZ, minY, maxY);
+      SiftBiomeSampler biomes = new SiftBiomeSampler(level, chunk);
       SiftCaveLayers layers = new SiftCaveLayers(level.getSeed());
       SiftGrimGrowthPattern growth = new SiftGrimGrowthPattern(level.getSeed());
       SiftCampProtection camp = SiftCampProtection.around(level, minX, minZ, minX + 15, minZ + 15);

@@ -5,7 +5,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
 public final class CharoiteEnchanting {
-   private static final String USED_TAG = "the_sift:charoite_used";
 
    private CharoiteEnchanting() {
    }

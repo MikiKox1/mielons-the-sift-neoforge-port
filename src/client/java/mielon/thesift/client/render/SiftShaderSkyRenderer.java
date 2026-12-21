@@ -1,8 +1,9 @@
 package mielon.thesift.client.render;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -11,16 +12,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
-import com.mojang.renderpearl.api.pipeline.BlendFunction;
-import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
-import com.mojang.renderpearl.api.textures.GpuTextureView;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import mielon.thesift.TheSiftMod;
@@ -30,8 +27,8 @@ import mielon.thesift.world.SiftTides;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BindGroupLayouts;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import org.joml.Matrix4f;
@@ -49,26 +46,23 @@ public final class SiftShaderSkyRenderer {
    // Exponential per-layer alpha keeps combined opacity <= .72 during blends,
    // so Photon's/Complementary's own sky and clouds remain visible behind it.
    private static final float PHOTON_SKY_COVERAGE = 0.72F;
-   private static final DynamicTexture[] TEXTURES = new DynamicTexture[8];
-   private static final GpuTextureView[] VIEWS = new GpuTextureView[8];
+   private static final TextureResources[] TEXTURES = new TextureResources[8];
    private static GpuBuffer dome;
-   private static GpuBuffer indexBuffer;
    private static GpuSampler sampler;
    private static AutoStorageIndexBuffer preparedIndices;
    private static ClientLevel queuedLevel;
+   private static boolean warnedMissingFinalHook;
    private static String queuedPack = "";
    private static final Matrix4f QUEUED_POSE = new Matrix4f();
    private static final Matrix4f QUEUED_MODELVIEW = new Matrix4f();
    private static String lastPath = "";
-   private static final RenderPipeline PHOTON_PIPELINE = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+   private static final RenderPipeline PHOTON_PIPELINE = SiftProceduralSkyRenderer.skyPipeline()
       .withLocation(id("pipeline/photon_tide_sky"))
       .withVertexShader(id("core/photon_tide_sky"))
       .withFragmentShader(id("core/photon_tide_sky"))
       .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
       .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
       .withDepthStencilState(new DepthStencilState(CompareOp.EQUAL, false))
-      .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-      .withCull(false)
       .build();
 
    private SiftShaderSkyRenderer() {}
@@ -77,12 +71,8 @@ public final class SiftShaderSkyRenderer {
       return Identifier.fromNamespaceAndPath("the_sift", path);
    }
 
-   private static Identifier textureId(int layer) {
-      return id("dynamic/tide_sky/layer_" + layer);
-   }
-
    public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-      event.registerPipeline(PHOTON_PIPELINE);
+      event.registerStaticPipeline(PHOTON_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
    }
 
 
@@ -92,39 +82,36 @@ public final class SiftShaderSkyRenderer {
          && (SiftShaderCompat.isPhotonShaderPackSelected() || SiftShaderCompat.isComplementaryShaderPackSelected());
    }
 
-   /** Called at SkyRenderer HEAD, before its RenderPearl pass is opened. */
+   /** Called from SkyRenderer.prepare before either sky render pass opens. */
    public static void prepare(AutoStorageIndexBuffer indices) {
+      // The LevelRenderer tail can run before Iris; check an unconsumed previous frame instead.
+      if (!warnedMissingFinalHook && queuedLevel != null && queuedLevel == Minecraft.getInstance().level
+         && isManagedPack() && queuedPack.equals(SiftShaderCompat.currentPackName())) {
+         warnedMissingFinalHook = true;
+         TheSiftMod.LOGGER.warn("The Sift sky was not consumed by Iris final rendering; check Iris compatibility.");
+      }
       queuedLevel = null;
       queuedPack = "";
       if (!isManagedPack() || !SiftSkyShaderCompat.restoreSky()) return;
       if (dome == null) dome = buildDome();
-      var manager = Minecraft.getInstance().getTextureManager();
-      for (int layer = 0; layer < TEXTURES.length; layer++) {
-         if (TEXTURES[layer] == null) {
-            NativeImage image = new NativeImage(WIDTH, HEIGHT, false);
-            try {
-               for (int y = 0; y < HEIGHT; y++) {
-                  for (int x = 0; x < WIDTH; x++) {
-                     float[] rgba = SiftProceduralSkyRenderer.shaderLayerColor(layer,
-                        x / (float)(WIDTH - 1), y / (float)(HEIGHT - 1));
-                     image.setPixelABGR(x, y, pixel(rgba));
-                  }
-               }
-               final int currentLayer = layer;
-               DynamicTexture texture = new DynamicTexture(() -> "The Sift 2.0.1 tide layer " + currentLayer, image);
-               manager.register(textureId(layer), texture);
-               TEXTURES[layer] = texture;
-            } catch (RuntimeException | Error error) {
-               image.close();
-               throw error;
-            }
-         }
-         // Dynamic textures survive pack reload; refreshing views avoids stale references.
-         VIEWS[layer] = TEXTURES[layer].getTextureView();
-      }
       sampler = RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
          FilterMode.LINEAR, FilterMode.LINEAR, false);
-      indexBuffer = indices.getBuffer(PrimitiveTopology.QUADS.indexCount(VERTEX_COUNT));
+      for (int layer = 0; layer < TEXTURES.length; layer++) {
+         if (TEXTURES[layer] != null) continue;
+         try (NativeImage image = new NativeImage(WIDTH, HEIGHT, false)) {
+            for (int y = 0; y < HEIGHT; y++) {
+               for (int x = 0; x < WIDTH; x++) {
+                  float[] rgba = SiftProceduralSkyRenderer.shaderLayerColor(layer,
+                     x / (float)(WIDTH - 1), y / (float)(HEIGHT - 1));
+                  image.setPixelABGR(x, y, pixel(rgba));
+               }
+            }
+            int currentLayer = layer;
+            // Procedural textures are private to the compositor, not resource-pack textures.
+            TEXTURES[layer] = TextureResources.from2dImage(() -> "The Sift 2.0.1 tide layer " + currentLayer, image, sampler);
+         }
+      }
+      indices.getBuffer(PrimitiveTopology.QUADS.indexCount(VERTEX_COUNT));
       preparedIndices = indices;
    }
 
@@ -165,13 +152,13 @@ public final class SiftShaderSkyRenderer {
 
 
    private static boolean ready() {
-      return dome != null && indexBuffer != null && preparedIndices != null && sampler != null && VIEWS[7] != null;
+      return dome != null && preparedIndices != null && preparedIndices.getBuffer() != null && sampler != null && TEXTURES[7] != null;
    }
 
    private static void drawFinal(PoseStack pose, ClientLevel level) {
       var target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
       try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-         () -> "The Sift 2.0.1 shader tide sky", target.getColorTextureView(), Optional.empty(),
+         () -> "The Sift 2.0.1 shader tide sky", RenderPassLayouts.COLOR_DEPTH, target.getColorTextureView(), Optional.empty(),
          target.getDepthTextureView(), OptionalDouble.empty())) {
          draw(pose, level, pass);
       }
@@ -201,15 +188,16 @@ public final class SiftShaderSkyRenderer {
          0.78F * photonCompositeOpacity(day * 0.24F));
       transforms[5] = SiftProceduralSkyRenderer.transform(pose, -time * 0.00205F, (float)Math.sin(time * 0.0065F + 1.8F) * 0.016F, weather,
          0.82F * photonCompositeOpacity(night * 0.16F));
-      pass.setPipeline(RenderSystem.getCompiledPipeline(PHOTON_PIPELINE));
+      pass.setPipeline(RenderSystem.getCompiledPipeline(PHOTON_PIPELINE, pass.activeSubpass()));
       RenderSystem.bindDefaultUniforms(pass);
-      pass.setIndexBuffer(indexBuffer, preparedIndices.type());
+      // Other draws can grow and replace the shared index buffer after sky preparation.
+      pass.setIndexBuffer(preparedIndices.getBuffer(), preparedIndices.type());
       pass.setVertexBuffer(0, dome.slice());
       for (int layer : LAYER_ORDER) {
          float alpha = layer == 0 ? 1.0F : (layer == 1 ? night : (layer >= 6 ? thrive : (layer % 2 == 0 ? day : night)));
          if (alpha <= 0.001F) continue;
          pass.setUniform("DynamicTransforms", transforms[layer]);
-         pass.setUniform("Sampler0", VIEWS[layer], sampler);
+         pass.setUniform("Sampler0", TEXTURES[layer].textureView(), sampler);
          pass.drawIndexed(PrimitiveTopology.QUADS.indexCount(VERTEX_COUNT), 1, 0, 0, 0);
       }
       String path = "post-final translucent depth-masked 8-layer UV";
@@ -264,14 +252,12 @@ public final class SiftShaderSkyRenderer {
       lastPath = "";
       for (int layer = 0; layer < TEXTURES.length; layer++) {
          if (TEXTURES[layer] != null) {
-            Minecraft.getInstance().getTextureManager().release(textureId(layer));
+            TEXTURES[layer].close();
             TEXTURES[layer] = null;
          }
-         VIEWS[layer] = null;
       }
       if (dome != null) { dome.close(); dome = null; }
       sampler = null;
-      indexBuffer = null;
       preparedIndices = null;
    }
 }

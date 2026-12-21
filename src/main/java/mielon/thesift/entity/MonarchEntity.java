@@ -3,6 +3,7 @@ package mielon.thesift.entity;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 
 import net.minecraft.core.Holder;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -41,7 +42,6 @@ import net.minecraft.world.BossEvent.BossBarColor;
 import net.minecraft.world.BossEvent.BossBarOverlay;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -86,7 +86,6 @@ public final class MonarchEntity extends Monster implements GeoEntity {
    public static final int BOSS_BAR_COLOR = 5220233;
    private static final double MOVEMENT_SPEED = 0.27;
    private static final double CHASE_SPEED = 1.1;
-   private static final double DESPERATE_CHASE_SPEED = 1.3;
    public static final int OPENING_RISE = 0;
    public static final int OPENING_VOLLEY = 1;
    public static final int DIVE_WINDUP = 2;
@@ -289,9 +288,10 @@ public final class MonarchEntity extends Monster implements GeoEntity {
       return false;
    }
 
-   @Override
-   public boolean canBeAffected(MobEffectInstance effect) {
-      return false;
+   public static void blockMobEffects(MobEffectEvent.Applicable event) {
+      if (event.getEntity() instanceof MonarchEntity && event.getResult() == MobEffectEvent.Applicable.Result.DEFAULT) {
+         event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+      }
    }
 
    @Override
@@ -380,7 +380,7 @@ public final class MonarchEntity extends Monster implements GeoEntity {
    private void updateBoss() {
       this.boss.setName(Component.translatable(this.isEcho() ? "entity.the_sift.monarch_echo" : "entity.the_sift.monarch"));
       this.boss.setColor(BossBarColor.WHITE);
-      this.boss.setProgress(Mth.clamp(this.getHealth() / this.getMaxHealth(), 0.0F, 1.0F));
+      this.boss.setProgress(Math.clamp(this.getHealth() / this.getMaxHealth(), 0.0F, 1.0F));
       this.boss.setVisible(this.isAlive());
    }
 
@@ -1499,7 +1499,7 @@ public final class MonarchEntity extends Monster implements GeoEntity {
       this.getNavigation().stop();
       this.setNoGravity(true);
       int elapsed = this.action() == 12 ? this.actionTicks - 14 : this.actionTicks;
-      double t = Mth.clamp((double)elapsed / duration, 0.0, 1.0);
+      double t = Math.clamp((double)elapsed / duration, 0.0, 1.0);
       double ease = t * t * (3.0 - 2.0 * t);
       Vec3 wanted = this.splitOrigin.lerp(this.splitDestination, ease);
       Vec3 step = wanted.subtract(this.position());
@@ -1735,8 +1735,8 @@ public final class MonarchEntity extends Monster implements GeoEntity {
       }
 
       this.actionTicks = Math.max(0, input.getIntOr("ActionTicks", 0));
-      this.phaseSeen = Mth.clamp(input.getIntOr("PhaseSeen", 0), 0, 4);
-      this.shots = Mth.clamp(input.getIntOr("Shots", 0), 0, 5);
+      this.phaseSeen = Math.clamp(input.getIntOr("PhaseSeen", 0), 0, 4);
+      this.shots = Math.clamp(input.getIntOr("Shots", 0), 0, 5);
       this.shotCooldown = input.getIntOr("ShotCooldown", 0);
       this.flightY = input.getDoubleOr("FlightY", this.getY() + 10.0);
       this.splitOnce = input.getBooleanOr("SplitOnce", false);
@@ -1752,9 +1752,9 @@ public final class MonarchEntity extends Monster implements GeoEntity {
       this.splitDestination = new Vec3(
          input.getDoubleOr("SplitEndX", this.getX()), input.getDoubleOr("SplitEndY", this.getY()), input.getDoubleOr("SplitEndZ", this.getZ())
       );
-      this.escapeStage = Mth.clamp(input.getIntOr("EscapeStage", 0), 0, 2);
+      this.escapeStage = Math.clamp(input.getIntOr("EscapeStage", 0), 0, 2);
       this.escapeReturnAction = input.getIntOr("EscapeReturn", 4) == 10 ? 10 : 4;
-      this.escapeCooldown = Mth.clamp(input.getIntOr("EscapeCooldown", 0), 0, 160);
+      this.escapeCooldown = Math.clamp(input.getIntOr("EscapeCooldown", 0), 0, 160);
       this.escapeLanding = new Vec3(
          input.getDoubleOr("EscapeX", this.getX()), input.getDoubleOr("EscapeY", this.getY()), input.getDoubleOr("EscapeZ", this.getZ())
       );
@@ -1763,7 +1763,7 @@ public final class MonarchEntity extends Monster implements GeoEntity {
       this.stuckTicks = 0;
       this.summons.clear();
 
-      for (int i = 0; i < Mth.clamp(input.getIntOr("SummonCount", 0), 0, 8); i++) {
+      for (int i = 0; i < Math.clamp(input.getIntOr("SummonCount", 0), 0, 8); i++) {
          UUID id = readUuid(input.getStringOr("Summon" + i, ""));
          if (id != null) {
             this.summons

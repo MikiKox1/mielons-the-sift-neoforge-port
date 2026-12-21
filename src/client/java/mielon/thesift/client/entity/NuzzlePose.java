@@ -11,11 +11,11 @@ public final class NuzzlePose {
    }
 
    public static float headPitch(float nativeAngle) {
-      return -Mth.clamp(nativeAngle * 0.45F, -0.5F, 0.5F);
+      return -Math.clamp(nativeAngle * 0.45F, -0.5F, 0.5F);
    }
 
    public static float headY(float grazing) {
-      return -5.0F * Mth.clamp(grazing, 0.0F, 1.0F);
+      return -5.0F * Math.clamp(grazing, 0.0F, 1.0F);
    }
 
    public static float headZ(float pitch) {

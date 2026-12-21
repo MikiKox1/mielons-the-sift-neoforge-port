@@ -11,7 +11,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 
 public final class SiftLavaFloorFeature implements Feature {
    public static final MapCodec<SiftLavaFloorFeature> CODEC = MapCodec.unit(SiftLavaFloorFeature::new);
-   private static final int LAVA_SURFACE_Y = 11;
 
    public MapCodec<SiftLavaFloorFeature> codec() {
       return CODEC;

@@ -32,7 +32,7 @@ public final class SiftSkyShaderCompat {
       ClientLevel level = client.level;
       if (level == null || !level.dimension().equals(TheSiftDimension.LEVEL_KEY) || !SiftShaderCompat.isShaderPackInUse()) {
          return false;
-      } else if (client.gameRenderer.mainCamera().getFluidInCamera() != FogType.NONE) {
+      } else if (client.gameRenderer.mainCamera().getFogType() != FogType.NONE) {
          return false;
       } else {
          return client.player == null || !client.player.hasEffect(MobEffects.BLINDNESS) && !client.player.hasEffect(MobEffects.DARKNESS)

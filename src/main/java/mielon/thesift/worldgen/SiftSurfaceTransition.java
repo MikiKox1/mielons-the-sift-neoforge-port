@@ -1,21 +1,19 @@
 package mielon.thesift.worldgen;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import mielon.thesift.world.TheSiftDimension;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseColumn;
+import org.jspecify.annotations.Nullable;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 
 public final class SiftSurfaceTransition {
@@ -158,7 +156,7 @@ public final class SiftSurfaceTransition {
             int pz = (gz + dz) * 16;
             values[dx + 1] = cache.computeIfAbsent(
                   key(px, pz),
-                  k -> generator.getBaseHeight(px, pz, Types.WORLD_SURFACE_WG, region.getLevel(), region.getLevel().getChunkSource().randomState()) - 1
+                  k -> generator.getFirstFreeHeight(px, pz, Types.WORLD_SURFACE_WG, region.getLevel(), region.getLevel().getChunkSource().randomState()) - 1
                )
                .intValue();
          }
@@ -169,73 +167,107 @@ public final class SiftSurfaceTransition {
       return Math.max(8.0, Math.min(250.0, cubic(rows[0], rows[1], rows[2], rows[3], tz)));
    }
 
-   public static void apply(WorldGenRegion region, ChunkAccess chunk, ChunkGenerator generator) {
-      if (region.getLevel().dimension().equals(TheSiftDimension.LEVEL_KEY)
-         && !SiftTerrainUpgrade.legacy(chunk)
-         && generator instanceof NoiseBasedChunkGenerator noise
-         && SiftTerrainUpgrade.data(chunk).theSift$surfaceRevision() <= 0
-         && !chunk.getPersistedStatus().isOrAfter(ChunkStatus.FEATURES)
-         && chunk.getBlockEntitiesPos().isEmpty()) {
-         double[] edge = profile(region, chunk);
-         if (edge.length != 0) {
-            Map<Long, Integer> raw = new HashMap<>();
-            MutableBlockPos pos = new MutableBlockPos();
-            BlockState[] original = new BlockState[256];
+   static @Nullable Warp begin(WorldGenRegion region, ChunkAccess chunk, NoiseBasedChunkGenerator generator) {
+      if (!region.getLevel().dimension().equals(TheSiftDimension.LEVEL_KEY)
+         || SiftTerrainUpgrade.legacy(chunk)
+         || SiftTerrainUpgrade.data(chunk).theSift$surfaceRevision() > 0
+         || chunk.getPersistedStatus().isOrAfter(ChunkStatus.FEATURES)
+         || !chunk.getBlockEntitiesPos().isEmpty()) {
+         return null;
+      }
 
-            for (int z = 0; z < 16; z++) {
-               for (int x = 0; x < 16; x++) {
-                  int index = (z * 16 + x) * 5;
-                  int wx = chunk.getPos().getMinBlockX() + x;
-                  int wz = chunk.getPos().getMinBlockZ() + z;
-                  double distance = edge[index + 1];
-                  if (!(distance >= 112.0)) {
-                     int current = SiftTerrainUpgrade.surface(chunk, wx, wz);
-                     double t = distance / 112.0;
-                     double desired = edge[index + 4] + (rawSurface(region, noise, wx, wz, raw) - edge[index + 4]) * smooth(t);
-                     double correction = 1.0 - smooth((distance - 40.0) / 72.0);
-                     int target = (int)Math.round(Math.max(8.0, Math.min(250.0, current + (desired - current) * correction)));
-                     int delta = target - current;
-                     if (current > 4) {
-                        int bottom = Math.max(4, Math.min(current, target) - Math.max(24, Math.abs(delta) * 2));
+      double[] edge = profile(region, chunk);
+      return edge.length == 0 ? null : new Warp(region, generator, edge);
+   }
 
-                        for (int y = 0; y < 256; y++) {
-                           original[y] = chunk.getBlockState(pos.set(wx, y, wz));
-                        }
+   static final class Warp {
+      private final WorldGenRegion region;
+      private final NoiseBasedChunkGenerator generator;
+      private final double[] edge;
+      private final Map<Long, Integer> raw = new HashMap<>();
 
-                        for (int y = (distance < 1.0E-6 ? 4 : bottom) + 1; y < 256; y++) {
-                           double source = y <= bottom
-                              ? y
-                              : (y <= target ? bottom + (double)((y - bottom) * (current - bottom)) / (target - bottom) : y - delta);
-                           int sourceY = (int)Math.round(source);
-                           BlockState state = sourceY >= 0 && sourceY < 256 ? original[sourceY] : Blocks.AIR.defaultBlockState();
-                           if (distance < 1.0E-6) {
-                              ChunkAccess sourceChunk = region.getChunk((int)edge[index + 2] >> 4, (int)edge[index + 3] >> 4);
-                              BlockState old = sourceChunk.getBlockState(new BlockPos((int)edge[index + 2], y, (int)edge[index + 3]));
-                              if (SiftTerrainUpgrade.isTerrain(old) && !SiftTerrainUpgrade.isTerrain(state)) {
-                                 state = noise.generatorSettings().value().defaultBlock();
-                              } else if ((old.isAir() || !old.getFluidState().isEmpty()) && SiftTerrainUpgrade.isTerrain(state)) {
-                                 state = old.getFluidState().isEmpty() ? Blocks.AIR.defaultBlockState() : old.getFluidState().createLegacyBlock();
-                              }
-                           }
+      Warp(WorldGenRegion region, NoiseBasedChunkGenerator generator, double[] edge) {
+         this.region = region;
+         this.generator = generator;
+         this.edge = edge;
+      }
 
-                           if (state != original[y]) {
-                              chunk.setBlockState(pos.set(wx, y, wz), state, 0);
-                           }
-                        }
-                     }
-                  }
+      NoiseColumn column(NoiseColumn original, int x, int z) {
+         int index = ((z & 15) * 16 + (x & 15)) * 5;
+         double distance = this.edge[index + 1];
+         if (distance >= RANGE) {
+            return original;
+         }
+
+         int current = original.findTopSolidBlockY();
+         if (current <= 4) {
+            return original;
+         }
+
+         double desired = this.edge[index + 4]
+            + (rawSurface(this.region, this.generator, x, z, this.raw) - this.edge[index + 4]) * smooth(distance / RANGE);
+         double correction = 1.0 - smooth((distance - 40.0) / 72.0);
+         int target = (int)Math.round(Math.clamp(current + (desired - current) * correction, 8.0, 250.0));
+         int delta = target - current;
+         boolean touchesLegacy = distance < 1.0E-6;
+         if (delta == 0 && !touchesLegacy) {
+            return original;
+         }
+
+         int bottom = Math.max(4, Math.min(current, target) - Math.max(24, Math.abs(delta) * 2));
+         int oldX = (int)this.edge[index + 2];
+         int oldZ = (int)this.edge[index + 3];
+         ChunkAccess oldChunk = touchesLegacy ? this.region.getChunk(oldX >> 4, oldZ >> 4) : null;
+         BlockPos.MutableBlockPos oldPos = new BlockPos.MutableBlockPos();
+         BitSet fluidUpdates = new BitSet(original.sizeY());
+         NoiseColumn warped = new NoiseColumn(original.minBlockY(), original.sizeY()) {
+            @Override
+            public boolean scheduleFluidUpdateForIndex(int indexY) {
+               return fluidUpdates.get(indexY);
+            }
+
+            @Override
+            public int surfaceGradientX() {
+               return original.surfaceGradientX();
+            }
+
+            @Override
+            public int surfaceGradientZ() {
+               return original.surfaceGradientZ();
+            }
+         };
+
+         // Preserve the original pre-material/pre-carver order. Vanilla rebuilds the heightmaps after terrain.
+         for (int y = original.minBlockY(); y <= original.maxBlockY(); y++) {
+            double source = y;
+            if (y > bottom) {
+               source = y <= target ? bottom + (double)((y - bottom) * (current - bottom)) / (target - bottom) : y - delta;
+            }
+            int sourceY = (int)Math.round(source);
+            BlockState block = original.getBlock(sourceY);
+            boolean fluidUpdate = sourceY >= original.minBlockY() && sourceY <= original.maxBlockY()
+               && original.scheduleFluidUpdateForIndex(sourceY - original.minBlockY());
+
+            if (oldChunk != null && y > 4) {
+               BlockState old = oldChunk.getBlockState(oldPos.set(oldX, y, oldZ));
+               if (SiftTerrainUpgrade.isTerrain(old) && block != NoiseColumn.SOLID) {
+                  block = NoiseColumn.SOLID;
+               } else if (block == NoiseColumn.SOLID && (old.isAir() || !old.getFluidState().isEmpty())) {
+                  block = old.getFluidState().isEmpty() ? NoiseColumn.AIR : old.getFluidState().createLegacyBlock();
+                  fluidUpdate = block != NoiseColumn.AIR;
                }
             }
 
-            EnumSet<Types> maps = EnumSet.of(Types.WORLD_SURFACE_WG, Types.OCEAN_FLOOR_WG);
-
-            for (Types type : maps) {
-               chunk.setHeightmap(type, new long[chunk.getOrCreateHeightmapUnprimed(type).getRawData().length]);
+            if (block == NoiseColumn.SOLID) {
+               warped.setSolid(y);
+            } else if (block != NoiseColumn.AIR) {
+               warped.setFluid(y, block);
+               if (fluidUpdate) {
+                  fluidUpdates.set(y - original.minBlockY());
+               }
             }
-
-            Heightmap.primeHeightmaps(chunk, maps);
-            SiftTerrainUpgrade.data(chunk).theSift$surfaceRevision(2);
          }
+         return warped;
       }
    }
 

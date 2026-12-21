@@ -6,7 +6,6 @@ import mielon.thesift.client.render.SiftProceduralSkyRenderer;
 import mielon.thesift.client.render.SiftShaderSkyRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,8 +19,6 @@ public abstract class SiftShaderSkyMixin {
       boolean outline,
       CameraRenderState camera,
       GpuBufferSlice fog,
-      Vector4f color,
-      boolean sky,
       boolean consistentDepth,
       CallbackInfo ci
    ) {

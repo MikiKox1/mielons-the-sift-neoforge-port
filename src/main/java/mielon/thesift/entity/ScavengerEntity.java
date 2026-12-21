@@ -13,7 +13,6 @@ import mielon.thesift.world.TheSiftDimension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -227,9 +226,9 @@ public final class ScavengerEntity extends Monster implements GeoEntity {
             direction = this.getBoundingBox().getCenter().subtract(origin).normalize();
          }
 
-         double impulse = Mth.clamp(direction.y * 0.48, -0.45, 0.45);
+         double impulse = Math.clamp(direction.y * 0.48, -0.45, 0.45);
          if (Math.abs(impulse) > 0.025) {
-            this.setDeltaMovement(this.getDeltaMovement().x, Mth.clamp(this.getDeltaMovement().y + impulse, -0.55, 0.55), this.getDeltaMovement().z);
+            this.setDeltaMovement(this.getDeltaMovement().x, Math.clamp(this.getDeltaMovement().y + impulse, -0.55, 0.55), this.getDeltaMovement().z);
             this.impactDriftTicks = 14;
             this.needsSync = true;
             this.syncVelocity = true;
@@ -279,8 +278,8 @@ public final class ScavengerEntity extends Monster implements GeoEntity {
          }
 
          double currentLift = this.getDeltaMovement().y;
-         double acceleration = Mth.clamp((desired - this.getY()) * 0.04 - currentLift * 0.4, -0.014, 0.014);
-         double lift = Mth.clamp(currentLift + acceleration, -0.14, 0.09);
+         double acceleration = Math.clamp((desired - this.getY()) * 0.04 - currentLift * 0.4, -0.014, 0.014);
+         double lift = Math.clamp(currentLift + acceleration, -0.14, 0.09);
          this.setDeltaMovement(this.getDeltaMovement().x, lift, this.getDeltaMovement().z);
          this.fallDistance = 0.0;
       }

@@ -22,8 +22,8 @@ public abstract class CharoiteAnvilScreenMixin extends AbstractContainerScreen<A
       super(menu, inventory, title);
    }
 
-   @Inject(method = "extractLabels", at = @At("TAIL"))
-   private void theSift$renderCharoiteUsed(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+   @Inject(method = "extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"))
+   private void theSift$renderCharoiteUsed(GuiGraphicsExtractor graphics, CallbackInfo ci) {
       if (CharoiteEnchanting.blocksAnvil(this.menu.getSlot(0).getItem(), this.menu.getSlot(1).getItem())) {
          int x = this.imageWidth - 8 - this.font.width(THE_SIFT$CHAROITE_USED) - 2;
          graphics.fill(x - 2, 67, this.imageWidth - 8, 79, 1325400064);

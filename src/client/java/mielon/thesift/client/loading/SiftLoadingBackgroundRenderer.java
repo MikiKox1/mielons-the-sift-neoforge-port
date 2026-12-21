@@ -1,23 +1,24 @@
 package mielon.thesift.client.loading;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline.Builder;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline.Snippet;
+import com.mojang.blaze3d.pipeline.RenderPipeline.Builder;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import mielon.thesift.client.render.RiftRenderTypes;
 import mielon.thesift.world.TheSiftDimension;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
 public final class SiftLoadingBackgroundRenderer {
    private static final RenderPipeline RIFT_PIPELINE = createPipeline(true);
+   private static final GuiPipeline RIFT_GUI_PIPELINE = GuiPipeline.of(() -> RIFT_PIPELINE);
 
    private SiftLoadingBackgroundRenderer() {
    }
 
    public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-      event.registerPipeline(RIFT_PIPELINE);
+      event.registerStaticPipeline(RIFT_PIPELINE, RenderPassLayouts.COLOR_ONLY);
    }
 
    public static void draw(GuiGraphicsExtractor graphics, int width, int height) {
@@ -27,13 +28,12 @@ public final class SiftLoadingBackgroundRenderer {
          int clock = (int)(System.nanoTime() / 16666667L) & 16777215;
          boolean targetSift = !TheSiftDimension.LEVEL_KEY.equals(SiftLoadingScreenState.sourceDimension());
          Identifier texture = RiftRenderTypes.texture(targetSift, 0);
-         RenderPipeline pipeline = RIFT_PIPELINE;
-         graphics.blit(pipeline, texture, 0, 0, 0.0F, 0.0F, width, height, 320, 320, 320, 320, 0xFF000000 | clock);
+         graphics.blit(RIFT_GUI_PIPELINE, texture, 0, 0, 0.0F, 0.0F, width, height, 320, 320, 320, 320, 0xFF000000 | clock);
       }
    }
 
    private static RenderPipeline createPipeline(boolean rift) {
-      Builder builder = RenderPipeline.builder(new Snippet[]{RenderPipelines.GUI_TEXTURED_SNIPPET})
+      Builder builder = GuiPipeline.TEXTURED.pipeline().toBuilder()
          .withLocation(id(rift ? "pipeline/rift_loading" : "pipeline/portal_loading"))
          .withFragmentShader(id("core/sift_loading"));
       if (rift) {

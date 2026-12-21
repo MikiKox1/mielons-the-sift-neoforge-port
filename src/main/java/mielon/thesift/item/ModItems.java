@@ -15,6 +15,8 @@ import mielon.thesift.platform.ModRegistration;
 import mielon.thesift.sound.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -24,7 +26,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Unit;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.BlockItem;
@@ -58,13 +62,13 @@ public final class ModItems {
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "singer_spawn_egg")
    );
    public static final Item SINGER_SPAWN_EGG = ModRegistration.register(
-      BuiltInRegistries.ITEM, SINGER_SPAWN_EGG_KEY, new SpawnEggItem(new Properties().setId(SINGER_SPAWN_EGG_KEY).spawnEgg(ModEntities.SINGER))
+      BuiltInRegistries.ITEM, SINGER_SPAWN_EGG_KEY, new SpawnEggItem(spawnEggProperties(ModEntities.SINGER).setId(SINGER_SPAWN_EGG_KEY))
    );
    public static final ResourceKey<Item> ECHO_GOLEM_SPAWN_EGG_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "echo_golem_spawn_egg")
    );
    public static final Item ECHO_GOLEM_SPAWN_EGG = ModRegistration.register(
-      BuiltInRegistries.ITEM, ECHO_GOLEM_SPAWN_EGG_KEY, new SpawnEggItem(new Properties().setId(ECHO_GOLEM_SPAWN_EGG_KEY).spawnEgg(ModEntities.ECHO_GOLEM))
+      BuiltInRegistries.ITEM, ECHO_GOLEM_SPAWN_EGG_KEY, new SpawnEggItem(spawnEggProperties(ModEntities.ECHO_GOLEM).setId(ECHO_GOLEM_SPAWN_EGG_KEY))
    );
    public static final ResourceKey<Item> DARK_SNIFFER_SPAWN_EGG_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "dark_sniffer_spawn_egg")
@@ -72,61 +76,61 @@ public final class ModItems {
    public static final Item DARK_SNIFFER_SPAWN_EGG = ModRegistration.register(
       BuiltInRegistries.ITEM,
       DARK_SNIFFER_SPAWN_EGG_KEY,
-      new SpawnEggItem(new Properties().setId(DARK_SNIFFER_SPAWN_EGG_KEY).spawnEgg(ModEntities.DARK_SNIFFER))
+      new SpawnEggItem(spawnEggProperties(ModEntities.DARK_SNIFFER).setId(DARK_SNIFFER_SPAWN_EGG_KEY))
    );
    public static final ResourceKey<Item> SEEDLING_SPAWN_EGG_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "seedling_spawn_egg")
    );
    public static final Item SEEDLING_SPAWN_EGG = ModRegistration.register(
-      BuiltInRegistries.ITEM, SEEDLING_SPAWN_EGG_KEY, new SpawnEggItem(new Properties().setId(SEEDLING_SPAWN_EGG_KEY).spawnEgg(ModEntities.SEEDLING))
+      BuiltInRegistries.ITEM, SEEDLING_SPAWN_EGG_KEY, new SpawnEggItem(spawnEggProperties(ModEntities.SEEDLING).setId(SEEDLING_SPAWN_EGG_KEY))
    );
    public static final ResourceKey<Item> SCAVENGER_SPAWN_EGG_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "scavenger_spawn_egg")
    );
    public static final Item SCAVENGER_SPAWN_EGG = ModRegistration.register(
-      BuiltInRegistries.ITEM, SCAVENGER_SPAWN_EGG_KEY, new SpawnEggItem(new Properties().setId(SCAVENGER_SPAWN_EGG_KEY).spawnEgg(ModEntities.SCAVENGER))
+      BuiltInRegistries.ITEM, SCAVENGER_SPAWN_EGG_KEY, new SpawnEggItem(spawnEggProperties(ModEntities.SCAVENGER).setId(SCAVENGER_SPAWN_EGG_KEY))
    );
    public static final ResourceKey<Item> STALKER_SPAWN_EGG_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "stalker_spawn_egg")
    );
    public static final Item STALKER_SPAWN_EGG = ModRegistration.register(
-      BuiltInRegistries.ITEM, STALKER_SPAWN_EGG_KEY, new SpawnEggItem(new Properties().setId(STALKER_SPAWN_EGG_KEY).spawnEgg(ModEntities.STALKER))
+      BuiltInRegistries.ITEM, STALKER_SPAWN_EGG_KEY, new SpawnEggItem(spawnEggProperties(ModEntities.STALKER).setId(STALKER_SPAWN_EGG_KEY))
    );
    public static final ResourceKey<Item> NUZZLE_SPAWN_EGG_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "nuzzle_spawn_egg")
    );
    public static final Item NUZZLE_SPAWN_EGG = ModRegistration.register(
-      BuiltInRegistries.ITEM, NUZZLE_SPAWN_EGG_KEY, new SpawnEggItem(new Properties().setId(NUZZLE_SPAWN_EGG_KEY).spawnEgg(ModEntities.NUZZLE))
+      BuiltInRegistries.ITEM, NUZZLE_SPAWN_EGG_KEY, new SpawnEggItem(spawnEggProperties(ModEntities.NUZZLE).setId(NUZZLE_SPAWN_EGG_KEY))
    );
    public static final ResourceKey<Item> SLABBER_SPAWN_EGG_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "slabber_spawn_egg")
    );
    public static final Item SLABBER_SPAWN_EGG = ModRegistration.register(
-      BuiltInRegistries.ITEM, SLABBER_SPAWN_EGG_KEY, new SpawnEggItem(new Properties().setId(SLABBER_SPAWN_EGG_KEY).spawnEgg(ModEntities.SLABBER))
+      BuiltInRegistries.ITEM, SLABBER_SPAWN_EGG_KEY, new SpawnEggItem(spawnEggProperties(ModEntities.SLABBER).setId(SLABBER_SPAWN_EGG_KEY))
    );
    public static final ResourceKey<Item> MONARCH_SPAWN_EGG_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "monarch_spawn_egg")
    );
    public static final Item MONARCH_SPAWN_EGG = ModRegistration.register(
-      BuiltInRegistries.ITEM, MONARCH_SPAWN_EGG_KEY, new SpawnEggItem(new Properties().setId(MONARCH_SPAWN_EGG_KEY).spawnEgg(ModEntities.MONARCH))
+      BuiltInRegistries.ITEM, MONARCH_SPAWN_EGG_KEY, new SpawnEggItem(spawnEggProperties(ModEntities.MONARCH).setId(MONARCH_SPAWN_EGG_KEY))
    );
    public static final ResourceKey<Item> NESTER_SPAWN_EGG_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "nester_spawn_egg")
    );
    public static final Item NESTER_SPAWN_EGG = ModRegistration.register(
-      BuiltInRegistries.ITEM, NESTER_SPAWN_EGG_KEY, new SpawnEggItem(new Properties().setId(NESTER_SPAWN_EGG_KEY).spawnEgg(ModEntities.NESTER))
+      BuiltInRegistries.ITEM, NESTER_SPAWN_EGG_KEY, new SpawnEggItem(spawnEggProperties(ModEntities.NESTER).setId(NESTER_SPAWN_EGG_KEY))
    );
    public static final ResourceKey<Item> POLLINATOR_SPAWN_EGG_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "pollinator_spawn_egg")
    );
    public static final Item POLLINATOR_SPAWN_EGG = ModRegistration.register(
-      BuiltInRegistries.ITEM, POLLINATOR_SPAWN_EGG_KEY, new SpawnEggItem(new Properties().setId(POLLINATOR_SPAWN_EGG_KEY).spawnEgg(ModEntities.POLLINATOR))
+      BuiltInRegistries.ITEM, POLLINATOR_SPAWN_EGG_KEY, new SpawnEggItem(spawnEggProperties(ModEntities.POLLINATOR).setId(POLLINATOR_SPAWN_EGG_KEY))
    );
    public static final ResourceKey<Item> ASH_WILLOW_BOAT_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "ash_willow_boat")
    );
    public static final Item ASH_WILLOW_BOAT = ModRegistration.register(
-      BuiltInRegistries.ITEM, ASH_WILLOW_BOAT_KEY, new BoatItem(ModEntities.ASH_WILLOW_BOAT, new Properties().stacksTo(1).setId(ASH_WILLOW_BOAT_KEY))
+      BuiltInRegistries.ITEM, ASH_WILLOW_BOAT_KEY, new BoatItem(boatProperties(ModEntities.ASH_WILLOW_BOAT).setId(ASH_WILLOW_BOAT_KEY))
    );
    public static final ResourceKey<Item> ASH_WILLOW_CHEST_BOAT_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "ash_willow_chest_boat")
@@ -134,7 +138,7 @@ public final class ModItems {
    public static final Item ASH_WILLOW_CHEST_BOAT = ModRegistration.register(
       BuiltInRegistries.ITEM,
       ASH_WILLOW_CHEST_BOAT_KEY,
-      new BoatItem(ModEntities.ASH_WILLOW_CHEST_BOAT, new Properties().stacksTo(1).setId(ASH_WILLOW_CHEST_BOAT_KEY))
+      new BoatItem(boatProperties(ModEntities.ASH_WILLOW_CHEST_BOAT).setId(ASH_WILLOW_CHEST_BOAT_KEY))
    );
    public static final ResourceKey<Item> OVERGROWN_WILLOW_BOAT_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "overgrown_willow_boat")
@@ -142,7 +146,7 @@ public final class ModItems {
    public static final Item OVERGROWN_WILLOW_BOAT = ModRegistration.register(
       BuiltInRegistries.ITEM,
       OVERGROWN_WILLOW_BOAT_KEY,
-      new BoatItem(ModEntities.OVERGROWN_WILLOW_BOAT, new Properties().stacksTo(1).setId(OVERGROWN_WILLOW_BOAT_KEY))
+      new BoatItem(boatProperties(ModEntities.OVERGROWN_WILLOW_BOAT).setId(OVERGROWN_WILLOW_BOAT_KEY))
    );
    public static final ResourceKey<Item> OVERGROWN_WILLOW_CHEST_BOAT_KEY = ResourceKey.create(
       BuiltInRegistries.ITEM.key(), Identifier.fromNamespaceAndPath("the_sift", "overgrown_willow_chest_boat")
@@ -150,7 +154,7 @@ public final class ModItems {
    public static final Item OVERGROWN_WILLOW_CHEST_BOAT = ModRegistration.register(
       BuiltInRegistries.ITEM,
       OVERGROWN_WILLOW_CHEST_BOAT_KEY,
-      new BoatItem(ModEntities.OVERGROWN_WILLOW_CHEST_BOAT, new Properties().stacksTo(1).setId(OVERGROWN_WILLOW_CHEST_BOAT_KEY))
+      new BoatItem(boatProperties(ModEntities.OVERGROWN_WILLOW_CHEST_BOAT).setId(OVERGROWN_WILLOW_CHEST_BOAT_KEY))
    );
    public static final TagKey<Item> SIFTITE_REPAIR_MATERIALS = TagKey.create(
       Registries.ITEM, Identifier.fromNamespaceAndPath("the_sift", "siftite_repair_materials")
@@ -187,8 +191,15 @@ public final class ModItems {
    public static final Item CHAROITE = registerItem("charoite", new Properties());
    public static final Item SIFTITE_NUGGET = registerItem("siftite_nugget", new Properties());
    public static final Item SIFTITE_INGOT = registerItem("siftite_ingot", new Properties());
-   public static final Item POLLINATOR_DROOL = registerItem("pollinator_drool", PollinatorDroolItem::new, new Properties().stacksTo(16));
-   public static final Item ICHOR_SNOWBALL = registerItem("ichor_snowball", IchorSnowballItem::new, new Properties().stacksTo(16));
+   private static final ResourceKey<List<DispenseBehavior>> POLLINATOR_DROOL_DISPENSE = ResourceKey.create(
+      Registries.DISPENSE_BEHAVIOR, Identifier.fromNamespaceAndPath("the_sift", "pollinator_drool")
+   );
+   public static final Item POLLINATOR_DROOL = registerItem(
+      "pollinator_drool", PollinatorDroolItem::new, new Properties().stacksTo(16).dispensed(POLLINATOR_DROOL_DISPENSE)
+   );
+   public static final Item ICHOR_SNOWBALL = registerItem(
+      "ichor_snowball", IchorSnowballItem::new, new Properties().stacksTo(16).dispensed(DispenseBehaviorIds.DEFAULT_PROJECTILE)
+   );
    public static final Item ICHOR_BOTTLE = registerItem(
       "ichor_bottle",
       IchorBottleItem::new,
@@ -538,7 +549,14 @@ public final class ModItems {
 
    public static void initialize() {
       IchorBottleItem.registerInteractions();
-      ModDispensers.register();
+   }
+
+   static Properties spawnEggProperties(EntityType<?> entityType) {
+      return new Properties().spawns(entityType).dispensed(DispenseBehaviorIds.SPAWN_EGG);
+   }
+
+   private static Properties boatProperties(EntityType<? extends AbstractBoat> entityType) {
+      return new Properties().stacksTo(1).spawns(entityType).dispensed(DispenseBehaviorIds.BOAT);
    }
 
    private static Item registerItem(String name, Properties properties) {

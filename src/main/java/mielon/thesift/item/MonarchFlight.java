@@ -1,7 +1,6 @@
 package mielon.thesift.item;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -154,7 +153,7 @@ public final class MonarchFlight {
    }
 
    public void loadCooldown(int ticks) {
-      this.pendingCooldown = Mth.clamp(ticks, 0, 200);
+      this.pendingCooldown = Math.clamp(ticks, 0, 200);
    }
 
    private void startCooldown(Player player) {

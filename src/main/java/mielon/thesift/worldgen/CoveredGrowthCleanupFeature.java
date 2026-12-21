@@ -54,7 +54,7 @@ public final class CoveredGrowthCleanupFeature implements Feature {
                      Block host = coralColumn && y >= rockTop ? CoralSurfaceFeature.hostRock(state) : null;
                      if ((
                            host != null
-                              || theSift$isLakePlant(state)
+                              || isGroundPlant(state)
                               || state.is(ModBlocks.SOULSHALE_GROWTH)
                               || state.is(ModBlocks.SIFTSLATE_GROWTH)
                               || state.is(ModBlocks.DRY_HEALTHY_SCULK_GROWTH)
@@ -66,7 +66,7 @@ public final class CoveredGrowthCleanupFeature implements Feature {
                            changed = true;
                         }
 
-                        if (!theSift$isLakePlant(state) || state.canSurvive(level, cursor) && !theSift$hasUnsupportedIchorBelow(level, cursor)) {
+                        if (!isGroundPlant(state) || state.canSurvive(level, cursor) && !theSift$hasUnsupportedIchorBelow(level, cursor)) {
                            if (state.is(ModBlocks.SOULSHALE_GROWTH)) {
                               BlockState cover = blocks.get(cursor.above());
                               boolean snowy = SiftslateGrowthBlock.isIchorSnowCover(cover);
@@ -108,6 +108,7 @@ public final class CoveredGrowthCleanupFeature implements Feature {
                               }
                            }
                         } else {
+                           SiftPlantIntegrity.clearPartner(level, cursor, state);
                            level.setBlock(cursor, Blocks.AIR.defaultBlockState(), 2);
                            changed = true;
                         }
@@ -121,8 +122,9 @@ public final class CoveredGrowthCleanupFeature implements Feature {
       return changed;
    }
 
-   private static boolean theSift$isLakePlant(BlockState state) {
-      return state.is(ModBlocks.CORAL_BUSH)
+   static boolean isGroundPlant(BlockState state) {
+      return state.is(ModBlocks.BLUBBY_BERRIES_BUSH)
+         || state.is(ModBlocks.CORAL_BUSH)
          || state.is(ModBlocks.BRIGHT_CORAL_BUSH)
          || state.is(ModBlocks.GRIM_BUSH)
          || state.is(ModBlocks.OVERGROWN_CHARD)

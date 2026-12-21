@@ -31,7 +31,6 @@
     "WardenRenderStateMixin",
     "WardenRendererMixin",
     "WardenModelPettingMixin",
-    "GeckoEmissiveOitMixin",
     "IchorSoulEntityMixin",
     "SiftAtmosphericFogMixin",
     "ScavengerProjectileSoundMixin",

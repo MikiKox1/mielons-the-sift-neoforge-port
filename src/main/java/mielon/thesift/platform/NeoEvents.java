@@ -1,6 +1,9 @@
 package mielon.thesift.platform;
 
 import com.mojang.brigadier.CommandDispatcher;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -45,9 +48,31 @@ public final class NeoEvents {
    private static final List<ServerPlayerEvents.Join> PLAYER_JOIN = new ArrayList<>();
    private static final List<CommandRegistrationCallback> COMMAND_REGISTRATION = new ArrayList<>();
    private static final Map<ServerPlayer, RespawnContext> RESPAWN_CONTEXTS = new IdentityHashMap<>();
+   private static final MethodHandle CLONE_ORIGINAL = cloneOriginalGetter();
    private static boolean bootstrapped;
 
    private NeoEvents() {
+   }
+
+   // 26.4 beta loaders narrowed Clone#getOriginal from Player to ServerPlayer
+   // without a bridge method. Resolve once, exposing the same ABI on either loader.
+   private static MethodHandle cloneOriginalGetter() {
+      try {
+         return MethodHandles.publicLookup().unreflect(PlayerEvent.Clone.class.getMethod("getOriginal"))
+            .asType(MethodType.methodType(Player.class, PlayerEvent.Clone.class));
+      } catch (ReflectiveOperationException e) {
+         throw new ExceptionInInitializerError(e);
+      }
+   }
+
+   private static Player originalPlayer(PlayerEvent.Clone event) {
+      try {
+         return (Player)CLONE_ORIGINAL.invokeExact(event);
+      } catch (RuntimeException | Error e) {
+         throw e;
+      } catch (Throwable e) {
+         throw new IllegalStateException("Could not read the previous player from the clone event", e);
+      }
    }
 
    /** Installs all NeoForge game-bus listeners before the bus is started. */
@@ -86,12 +111,12 @@ public final class NeoEvents {
          RESPAWN_CONTEXTS.clear();
       });
       NeoForge.EVENT_BUS.addListener((PlayerEvent.Clone event) -> {
-         if (event.getOriginal() instanceof ServerPlayer oldPlayer && event.getEntity() instanceof ServerPlayer newPlayer) {
+         if (originalPlayer(event) instanceof ServerPlayer oldPlayer && ((PlayerEvent)event).getEntity() instanceof ServerPlayer newPlayer) {
             RESPAWN_CONTEXTS.put(newPlayer, new RespawnContext(oldPlayer, !event.isWasDeath()));
          }
       });
       NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerRespawnEvent event) -> {
-         if (event.getEntity() instanceof ServerPlayer newPlayer) {
+         if (((PlayerEvent)event).getEntity() instanceof ServerPlayer newPlayer) {
             RespawnContext context = RESPAWN_CONTEXTS.remove(newPlayer);
             if (context != null) {
                AFTER_RESPAWN.forEach(callback -> callback.afterRespawn(context.oldPlayer(), newPlayer, context.alive()));
@@ -99,7 +124,7 @@ public final class NeoEvents {
          }
       });
       NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent event) -> {
-         if (event.getEntity() instanceof ServerPlayer player) {
+         if (((PlayerEvent)event).getEntity() instanceof ServerPlayer player) {
             PLAYER_JOIN.forEach(callback -> callback.onJoin(player));
          }
       });

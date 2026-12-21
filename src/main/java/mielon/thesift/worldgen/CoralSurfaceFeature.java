@@ -60,7 +60,8 @@ public final class CoralSurfaceFeature implements Feature {
                      if (!isOre(state)) {
                         BlockPos above = pos.above();
                         BlockState occupant = level.getBlockState(above);
-                        if (!occupant.isAir() && !occupant.is(ModBlocks.CORAL_BUSH) && !occupant.is(ModBlocks.BRIGHT_CORAL_BUSH)) {
+                        if (!occupant.isAir()
+                           && !(CoveredGrowthCleanupFeature.isGroundPlant(occupant) && SiftPlantIntegrity.isRooted(occupant))) {
                            if (SiftLandmarkTerrain.isGround(occupant) && (state.is(ModBlocks.CORAL_GROWTH) || state.is(ModBlocks.BRIGHT_CORAL_GROWTH))) {
                               level.setBlock(pos, ModBlocks.SOULSHALE.defaultBlockState(), 2);
                               changed = true;

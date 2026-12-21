@@ -1,6 +1,7 @@
 package mielon.thesift.entity;
 
 import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.AnimationController.AnimationStateHandler;
 import com.geckolib.model.GeoModel;
@@ -18,8 +19,8 @@ public final class SingerAnimationController<T extends GeoAnimatable> extends An
    }
 
    @Override
-   protected void initializeNewAnimation(T entity, GeoRenderState state, GeoModel<T> model, double speed, int transition) {
-      super.initializeNewAnimation(entity, state, model, speed, transition);
+   protected void initializeNewAnimation(T entity, GeoRenderState state, AnimatableManager<T> manager, GeoModel<T> model, double speed, int transition) {
+      super.initializeNewAnimation(entity, state, manager, model, speed, transition);
       this.phaseStartTick = this.phaseTick.getAsDouble();
       this.phaseStartAge = Math.floor(this.lastAnimatableAge);
       if (this.synchronizePhase()) {

@@ -20,7 +20,7 @@ public final class IchorFluidRendering {
       Material flowing = new Material(Identifier.fromNamespaceAndPath("the_sift", "block/ichor_flow"), true);
       Material overlay = flowing;
       Unbaked model = new Unbaked(still, flowing, overlay, new IchorFluidRendering.IchorTint());
-      event.register(model, ModFluids.ICHOR, ModFluids.FLOWING_ICHOR);
+      event.register(ModFluids.ICHOR, model);
    }
 
    private static final class IchorTint implements FluidTintSource {

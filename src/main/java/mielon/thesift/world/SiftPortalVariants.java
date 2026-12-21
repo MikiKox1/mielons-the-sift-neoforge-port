@@ -9,7 +9,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.levelgen.RandomState;
 
@@ -93,7 +93,7 @@ public final class SiftPortalVariants {
    public static void indexLegacyAbandoned(ServerLevel level) {
       RandomState random = level.getChunkSource().randomState();
       BiomeSource source = level.getChunkSource().getGenerator().getBiomeSource();
-      BiomeResolver resolver = source.createUncachedResolver(random);
+      NoiseBiomeResolver resolver = source.createUncachedResolver(random);
 
       for (BlockPos pos : SiftLandmarkTracker.snapshot(SiftLandmarkTracker.Kind.ABANDONED_MAIN_PORTAL)) {
          boolean indexed = false;

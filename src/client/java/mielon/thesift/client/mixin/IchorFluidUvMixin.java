@@ -1,133 +1,104 @@
 package mielon.thesift.client.mixin;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import mielon.thesift.client.render.IchorQuadUv;
-import mielon.thesift.fluid.ModFluids;
+import mielon.thesift.fluid.IchorWaterlogging;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidRenderer;
 import net.minecraft.client.renderer.block.FluidRenderer.Output;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import org.joml.Vector3fc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(FluidRenderer.class)
 public abstract class IchorFluidUvMixin {
    @Unique
-   private static final ThreadLocal<IchorFluidUvMixin.QuadContext> THE_SIFT$QUAD = new ThreadLocal<>();
+   private static final ThreadLocal<QuadContext> THE_SIFT$QUAD = new ThreadLocal<>();
 
-   @Inject(method = "tesselate", at = @At("HEAD"))
-   private void theSift$begin(BlockAndTintGetter level, BlockPos pos, Output output, BlockState block, FluidState state, CallbackInfo ci) {
-      if (state.getType() != ModFluids.ICHOR && state.getType() != ModFluids.FLOWING_ICHOR) {
+   @WrapMethod(method = "tesselate")
+   private void theSift$mapIchor(
+      BlockAndTintGetter level, BlockPos pos, Output output, BlockState block, FluidState fluid, Operation<Void> original
+   ) {
+      QuadContext previous = THE_SIFT$QUAD.get();
+      if (IchorWaterlogging.isIchor(fluid.getType())) {
+         THE_SIFT$QUAD.set(new QuadContext(pos));
+      } else if (previous != null) {
          THE_SIFT$QUAD.remove();
-      } else {
-         THE_SIFT$QUAD.set(new IchorFluidUvMixin.QuadContext(pos));
+      }
+
+      try {
+         original.call(level, pos, output, block, fluid);
+      } finally {
+         if (previous == null) {
+            THE_SIFT$QUAD.remove();
+         } else {
+            THE_SIFT$QUAD.set(previous);
+         }
       }
    }
 
-   @Inject(method = "tesselate", at = @At("RETURN"))
-   private void theSift$end(BlockAndTintGetter level, BlockPos pos, Output output, BlockState block, FluidState state, CallbackInfo ci) {
-      THE_SIFT$QUAD.remove();
-   }
-
-   @Unique
-   private static void theSift$capture(TextureAtlasSprite sprite) {
-      IchorFluidUvMixin.QuadContext context = THE_SIFT$QUAD.get();
+   @ModifyExpressionValue(
+      method = "tesselate",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/sprite/Material$Baked;sprite()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;")
+   )
+   private TextureAtlasSprite theSift$captureSprite(TextureAtlasSprite sprite) {
+      QuadContext context = THE_SIFT$QUAD.get();
       if (context != null) {
          context.sprite = sprite;
       }
+
+      return sprite;
    }
 
-   @Redirect(method = "tesselate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;getU0()F"))
-   private float theSift$getU0(TextureAtlasSprite sprite) {
-      theSift$capture(sprite);
-      return sprite.getU0();
-   }
+   @ModifyArgs(
+      method = "tesselate",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/renderer/block/FluidRenderer;addFace(Lnet/minecraft/client/renderer/chunk/ChunkSectionLayer;Lnet/minecraft/client/renderer/block/FluidRenderer$Output;FFFLorg/joml/Vector3fc;FFLorg/joml/Vector3fc;FFLorg/joml/Vector3fc;FFLorg/joml/Vector3fc;FFIIILnet/minecraft/core/Direction;Z)V"
+      ),
+      require = 3
+   )
+   private void theSift$useWorldUv(Args args) {
+      QuadContext context = THE_SIFT$QUAD.get();
+      if (context == null || context.sprite == null) {
+         return;
+      }
 
-   @Redirect(method = "tesselate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;getU1()F"))
-   private float theSift$getU1(TextureAtlasSprite sprite) {
-      theSift$capture(sprite);
-      return sprite.getU1();
-   }
+      Identifier name = context.sprite.contents().name();
+      if (!name.getNamespace().equals("the_sift") || !name.getPath().equals("block/ichor_still") && !name.getPath().equals("block/ichor_flow")) {
+         return;
+      }
 
-   @Redirect(method = "tesselate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;getV0()F"))
-   private float theSift$getV0(TextureAtlasSprite sprite) {
-      theSift$capture(sprite);
-      return sprite.getV0();
-   }
+      // 26.4 packs each face from four block-local positions. Rewrite only its UVs
+      // before vanilla creates both the front and back faces with the same mapping.
+      for (int i = 0; i < 4; i++) {
+         Vector3fc vertex = args.get(5 + i * 3);
+         context.uv.blockVertex(i, vertex.x(), vertex.y(), vertex.z());
+      }
 
-   @Redirect(method = "tesselate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;getV1()F"))
-   private float theSift$getV1(TextureAtlasSprite sprite) {
-      theSift$capture(sprite);
-      return sprite.getV1();
-   }
-
-   @Redirect(method = "tesselate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;getU(F)F"))
-   private float theSift$getU(TextureAtlasSprite sprite, float value) {
-      theSift$capture(sprite);
-      return sprite.getU(value);
-   }
-
-   @Redirect(method = "tesselate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;getV(F)F"))
-   private float theSift$getV(TextureAtlasSprite sprite, float value) {
-      theSift$capture(sprite);
-      return sprite.getV(value);
-   }
-
-   @Inject(method = "vertex", at = @At("HEAD"), cancellable = true)
-   private void theSift$vertex(VertexConsumer output, float x, float y, float z, int color, float u, float v, int light, CallbackInfo ci) {
-      IchorFluidUvMixin.QuadContext context = THE_SIFT$QUAD.get();
-      if (context != null && context.sprite != null) {
-         Identifier name = context.sprite.contents().name();
-         if (name.getNamespace().equals("the_sift") && (name.getPath().equals("block/ichor_still") || name.getPath().equals("block/ichor_flow"))) {
-            int i = context.count++;
-            context.x[i] = x;
-            context.y[i] = y;
-            context.z[i] = z;
-            context.lights[i] = light;
-            context.uv.sectionVertex(i, x, y, z);
-            context.colors[i] = color;
-            if (context.count == 4) {
-               context.emit(output);
-               context.count = 0;
-            }
-
-            ci.cancel();
-         }
+      for (int i = 0; i < 4; i++) {
+         args.set(6 + i * 3, context.sprite.getU(context.uv.u(i)));
+         args.set(7 + i * 3, context.sprite.getV(context.uv.v(i)));
       }
    }
 
    @Unique
    private static final class QuadContext {
       private final IchorQuadUv uv;
-      private final float[] x = new float[4];
-      private final float[] y = new float[4];
-      private final float[] z = new float[4];
-      private final int[] lights = new int[4];
-      private final int[] colors = new int[4];
       private TextureAtlasSprite sprite;
-      private int count;
 
       private QuadContext(BlockPos pos) {
          this.uv = new IchorQuadUv(pos.getX(), pos.getY(), pos.getZ());
-      }
-
-      private void emit(VertexConsumer output) {
-         for (int j = 0; j < 4; j++) {
-            float coordinate = this.uv.u(j);
-            float u = this.sprite.getU(coordinate);
-            coordinate = this.uv.v(j);
-            float v = this.sprite.getV(coordinate);
-            output.addVertex(this.x[j], this.y[j], this.z[j], this.colors[j], u, v, OverlayTexture.NO_OVERLAY, this.lights[j], 0.0F, 1.0F, 0.0F);
-         }
       }
    }
 }

@@ -32,7 +32,7 @@ public final class SiftCaveVegetationFeature implements Feature {
       int minX = origin.getX() & -16;
       int minZ = origin.getZ() & -16;
       SiftBlockSampler blocks = new SiftBlockSampler(level, minX, minZ);
-      SiftBiomeSampler biomes = new SiftBiomeSampler(level, minX, minZ, 12, 220);
+      SiftBiomeSampler biomes = new SiftBiomeSampler(level, blocks.chunk());
       List<BlockPos> lushFloors = new ArrayList<>();
       List<BlockPos> grimFloors = new ArrayList<>();
       List<BlockPos> dryFloors = new ArrayList<>();

@@ -24,7 +24,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 
 public final class IchorLakeFeature implements Feature {
    public static final MapCodec<IchorLakeFeature> CODEC = MapCodec.unit(IchorLakeFeature::new);
-   private static final int MAX_SAFE_EXTENT = 24;
 
    public MapCodec<IchorLakeFeature> codec() {
       return CODEC;
@@ -74,8 +73,8 @@ public final class IchorLakeFeature implements Feature {
       boolean expandedMega = variant == IchorLakeFeature.LakeVariant.MEGA && random.nextFloat() < 0.68F;
       int radiusX = expandedMega ? 15 + random.nextInt(2) : variant.minimumRadius() + random.nextInt(variant.maximumRadius() - variant.minimumRadius() + 1);
       int radiusZ = expandedMega
-         ? Mth.clamp(radiusX + random.nextInt(5) - 2, 14, 16)
-         : Mth.clamp(radiusX + random.nextInt(7) - 3, variant.minimumRadius(), variant.maximumRadius());
+         ? Math.clamp(radiusX + random.nextInt(5) - 2, 14, 16)
+         : Math.clamp(radiusX + random.nextInt(7) - 3, variant.minimumRadius(), variant.maximumRadius());
       int beachWidth = expandedMega ? 5 : variant.minimumBeach() + random.nextInt(variant.maximumBeach() - variant.minimumBeach() + 1);
       int extent = Mth.ceil(Math.max(radiusX, radiusZ) * 1.14) + beachWidth;
       if (extent <= 24 && !SiftFeaturePlacementGuard.intersectsPortal(centerX - extent, centerZ - extent, centerX + extent, centerZ + extent)) {
@@ -332,7 +331,7 @@ public final class IchorLakeFeature implements Feature {
 
    private static int targetShoreTop(int naturalTop, int waterY, int layer, int width) {
       if (layer > 1 && width > 1) {
-         double outward = Mth.clamp((double)(layer - 1) / (width - 1), 0.0, 1.0);
+         double outward = Math.clamp((double)(layer - 1) / (width - 1), 0.0, 1.0);
          double smooth = outward * outward * (3.0 - 2.0 * outward);
          return Mth.floor(Mth.lerp(smooth, waterY, naturalTop) + 0.5);
       } else {
@@ -393,7 +392,7 @@ public final class IchorLakeFeature implements Feature {
                }
 
                int smoothed = Mth.floor((double)sum / weight + 0.5);
-               next.put(cell, Mth.clamp(smoothed, waterY - layer, waterY + layer));
+               next.put(cell, Math.clamp(smoothed, waterY - layer, waterY + layer));
             }
          }
 
@@ -467,8 +466,8 @@ public final class IchorLakeFeature implements Feature {
    private static int carveAndFill(
       WorldGenLevel level, IchorLakeFeature.LakeColumn column, int waterY, BlockState lining, long salt, int maximumDepth, SiftWorldgenBounds bounds
    ) {
-      double centerStrength = 1.0 - Mth.clamp(column.normalizedDistance(), 0.0, 1.0);
-      int depth = Mth.clamp(
+      double centerStrength = 1.0 - Math.clamp(column.normalizedDistance(), 0.0, 1.0);
+      int depth = Math.clamp(
          1 + (int)Math.floor(centerStrength * (maximumDepth - 0.55) + hash01(column.x(), waterY, column.z(), salt ^ -6752110988234923001L) * 0.7),
          1,
          maximumDepth
@@ -652,7 +651,7 @@ public final class IchorLakeFeature implements Feature {
                if (!(normalized > edge)) {
                   double inward = 1.0 - normalized / edge;
                   int height = Mth.floor(inward * 3.15);
-                  surface.put(cell, waterY + Mth.clamp(height, 0, 3));
+                  surface.put(cell, waterY + Math.clamp(height, 0, 3));
                }
             }
          }
@@ -1013,8 +1012,8 @@ public final class IchorLakeFeature implements Feature {
 
       for (Entry<IchorLakeFeature.Xz, Double> entry : pond.entrySet()) {
          IchorLakeFeature.Xz cell = entry.getKey();
-         double centerStrength = 1.0 - Mth.clamp(entry.getValue(), 0.0, 1.0);
-         int depth = Mth.clamp(1 + Mth.floor(centerStrength * 2.8 + hash01(cell.x(), waterY, cell.z(), salt) * 0.55), 1, 4);
+         double centerStrength = 1.0 - Math.clamp(entry.getValue(), 0.0, 1.0);
+         int depth = Math.clamp(1 + Mth.floor(centerStrength * 2.8 + hash01(cell.x(), waterY, cell.z(), salt) * 0.55), 1, 4);
          int floorY = waterY - depth;
 
          for (int y = floorY - 1; y <= floorY; y++) {
@@ -1145,7 +1144,7 @@ public final class IchorLakeFeature implements Feature {
    }
 
    private static double smoothstep(double edge0, double edge1, double value) {
-      double t = Mth.clamp((value - edge0) / (edge1 - edge0), 0.0, 1.0);
+      double t = Math.clamp((value - edge0) / (edge1 - edge0), 0.0, 1.0);
       return t * t * (3.0 - 2.0 * t);
    }
 

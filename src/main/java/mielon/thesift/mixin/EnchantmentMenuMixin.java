@@ -6,6 +6,7 @@ import mielon.thesift.advancement.ModAdvancements;
 import mielon.thesift.compat.easymagic.CharoiteEnchantmentMenuBridge;
 import mielon.thesift.item.CharoiteEnchanting;
 import mielon.thesift.item.ModItems;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -102,14 +103,20 @@ public abstract class EnchantmentMenuMixin implements CharoiteEnchantmentMenuBri
       }
    }
 
-   @ModifyVariable(method = "getEnchantmentList", at = @At("HEAD"), argsOnly = true, index = 4)
+   @ModifyVariable(
+      method = "getEnchantmentList(Lnet/minecraft/core/HolderGetter$Provider;Lnet/minecraft/world/item/ItemStack;II)Ljava/util/List;",
+      at = @At("HEAD"), argsOnly = true, index = 4
+   )
    private int theSift$useBaseEnchantingPower(int displayedCost) {
       return this.theSift$charoiteCosts ? Math.max(1, displayedCost - 20) : displayedCost;
    }
 
-   @Inject(method = "getEnchantmentList", at = @At("RETURN"), cancellable = true)
+   @Inject(
+      method = "getEnchantmentList(Lnet/minecraft/core/HolderGetter$Provider;Lnet/minecraft/world/item/ItemStack;II)Ljava/util/List;",
+      at = @At("RETURN"), cancellable = true
+   )
    private void theSift$boostCharoiteEnchantments(
-      RegistryAccess registryAccess, ItemStack stack, int button, int cost, CallbackInfoReturnable<List<EnchantmentInstance>> cir
+      HolderGetter.Provider registries, ItemStack stack, int button, int cost, CallbackInfoReturnable<List<EnchantmentInstance>> cir
    ) {
       if (this.theSift$charoiteCosts && !cir.getReturnValue().isEmpty()) {
          List<EnchantmentInstance> boosted = new ArrayList<>(cir.getReturnValue().size());

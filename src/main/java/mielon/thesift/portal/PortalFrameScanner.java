@@ -14,8 +14,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class PortalFrameScanner {
-   private static final int MIN_TOTAL_SIZE = 3;
-   private static final int MAX_SCAN = 23;
 
    public static Optional<PortalFrameScanner.Frame> scan(Level level, BlockPos clicked) {
       Optional<PortalFrameScanner.Frame> onX = scanAxis(level, clicked, Axis.X, false);

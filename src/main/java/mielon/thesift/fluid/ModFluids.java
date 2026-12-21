@@ -4,6 +4,8 @@ import mielon.thesift.block.ModBlocks;
 import mielon.thesift.platform.ModRegistration;
 import mielon.thesift.sound.ModSounds;
 import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -18,62 +20,72 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.SoundActions;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidInteractionRegistry;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.RegisterCauldronFluidContentEvent;
 import net.neoforged.neoforge.fluids.FluidInteractionRegistry.InteractionInformation;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.transfer.fluid.BucketResourceHandler;
 
 public final class ModFluids {
    private static boolean neoForgeInteractionsRegistered;
-   public static final FluidType ICHOR_TYPE = ModRegistration.register(
-      NeoForgeRegistries.FLUID_TYPES,
-      id("ichor"),
-      new FluidType(
-         FluidType.Properties.create()
-            .descriptionId("block.the_sift.ichor")
-            .lightLevel(12)
-            .canSwim(true)
-            .canDrown(true)
-            .fallDistanceModifier(0.0F)
-            .canExtinguish(true)
-            .supportsBoating(true)
-            .canHydrate(true)
-            .isWaterLike(true)
-            .sound(SoundActions.BUCKET_FILL, ModSounds.ICHOR_BUCKET_FILL)
-            .sound(SoundActions.BUCKET_EMPTY, ModSounds.ICHOR_BUCKET_EMPTY)
-      ) {}
-   );
    public static final ResourceKey<Fluid> ICHOR_KEY = ResourceKey.create(BuiltInRegistries.FLUID.key(), id("ichor"));
-   public static final ResourceKey<Fluid> FLOWING_ICHOR_KEY = ResourceKey.create(BuiltInRegistries.FLUID.key(), id("flowing_ichor"));
-   public static final FlowingFluid ICHOR = ModRegistration.register(BuiltInRegistries.FLUID, ICHOR_KEY, new IchorFluid.Source());
-   public static final FlowingFluid FLOWING_ICHOR = ModRegistration.register(BuiltInRegistries.FLUID, FLOWING_ICHOR_KEY, new IchorFluid.Flowing());
+   private static final Identifier LEGACY_FLOWING_ICHOR_ID = id("flowing_ichor");
+   public static final ResourceKey<Item> ICHOR_BUCKET_KEY = ResourceKey.create(BuiltInRegistries.ITEM.key(), id("ichor_bucket"));
+   public static final FlowingFluid ICHOR = ModRegistration.register(
+      BuiltInRegistries.FLUID,
+      ICHOR_KEY,
+      new IchorFluid(Fluid.Properties.of()
+         .bucketItem(ICHOR_BUCKET_KEY)
+         .soundEvent(ModSounds.ICHOR_BUCKET_FILL)
+         .dripParticle(ParticleTypes.DRIPPING_WATER)
+         .explosionResistance(100.0F)
+         .drag(0.8F)
+         .fogType(FogType.WATER)
+         .useCameraPositionForFogDetection()
+         .fallDistanceMultiplier(0.0F)
+         .pathfindable()
+         .descriptionId("block.the_sift.ichor")
+         .lightEmission(IchorState.LIGHT_LEVEL)
+         .canDrown(true)
+         .canExtinguish(true)
+         .supportsBoating(true)
+         .canHydrate(true)
+         .sound(SoundActions.BUCKET_EMPTY, ModSounds.ICHOR_BUCKET_EMPTY)
+         .dripstoneTransfer(0.17578125, ParticleTypes.DRIPPING_DRIPSTONE_WATER, () -> ModBlocks.ICHOR_CAULDRON, null))
+   );
+   /** Source and flowing Ichor now share a type. Existing comparisons may use either name. */
+   @Deprecated
+   public static final FlowingFluid FLOWING_ICHOR = ICHOR;
    public static final ResourceKey<Block> ICHOR_BLOCK_KEY = ResourceKey.create(BuiltInRegistries.BLOCK.key(), id("ichor"));
    public static final LiquidBlock ICHOR_BLOCK = ModRegistration.register(
       BuiltInRegistries.BLOCK,
       ICHOR_BLOCK_KEY,
       new LiquidBlock(
-         FLOWING_ICHOR, Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.DIAMOND).setId(ICHOR_BLOCK_KEY).lightLevel(state -> 12).noLootTable()
+         ICHOR, Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.DIAMOND).setId(ICHOR_BLOCK_KEY).lightLevel(state -> IchorState.LIGHT_LEVEL).noLootTable()
       )
    );
-   public static final ResourceKey<Item> ICHOR_BUCKET_KEY = ResourceKey.create(BuiltInRegistries.ITEM.key(), id("ichor_bucket"));
    public static final Item ICHOR_BUCKET = ModRegistration.register(
       BuiltInRegistries.ITEM,
       ICHOR_BUCKET_KEY,
-      new IchorBucketItem(ICHOR, new net.minecraft.world.item.Item.Properties().setId(ICHOR_BUCKET_KEY).stacksTo(1).craftRemainder(Items.BUCKET))
+      new IchorBucketItem(ICHOR, new Item.Properties().setId(ICHOR_BUCKET_KEY).stacksTo(1).craftRemainder(Items.BUCKET).dispensed(DispenseBehaviorIds.FILLED_BUCKET))
    );
 
    private ModFluids() {
    }
 
+   public static void registerLegacyAlias() {
+      // Older chunks store pending flowing-fluid ticks by registry ID. Register before NeoForge freezes the registry.
+      BuiltInRegistries.FLUID.addAlias(LEGACY_FLOWING_ICHOR_ID, ICHOR_KEY.identifier());
+   }
+
    public static void initialize() {
-      IchorState.source = ICHOR.getSource(false);
+      IchorState.source = ICHOR.getSource();
    }
 
    public static void registerNeoForgeInteractions() {
@@ -82,7 +94,7 @@ public final class ModFluids {
       }
       neoForgeInteractionsRegistered = true;
       FluidInteractionRegistry.addInteraction(
-         NeoForgeMod.LAVA_TYPE.value(),
+         Fluids.LAVA,
          new InteractionInformation(
             (level, pos, neighborPos, lava) -> {
                if (!IchorWaterlogging.isIchor(level.getFluidState(neighborPos).getType())) {
@@ -103,7 +115,7 @@ public final class ModFluids {
    }
 
    public static void registerCauldronFluidContent(RegisterCauldronFluidContentEvent event) {
-      event.register(ModBlocks.ICHOR_CAULDRON, ICHOR, FluidType.BUCKET_VOLUME, LayeredCauldronBlock.LEVEL);
+      event.register(ModBlocks.ICHOR_CAULDRON, ICHOR, FluidInstance.BUCKET_VOLUME, LayeredCauldronBlock.LEVEL);
    }
 
    public static void registerCapabilities(RegisterCapabilitiesEvent event) {

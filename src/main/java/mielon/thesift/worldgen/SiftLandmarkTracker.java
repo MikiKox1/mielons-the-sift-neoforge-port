@@ -23,7 +23,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class SiftLandmarkTracker {
-   private static final int SAVE_INTERVAL_TICKS = 600;
    private static final Identifier STORAGE_ID = Identifier.fromNamespaceAndPath("the_sift", "generated_landmarks");
    private static final Map<SiftLandmarkTracker.Kind, Set<Long>> POSITIONS = new EnumMap<>(SiftLandmarkTracker.Kind.class);
    private static final Map<SiftLandmarkTracker.Kind, Map<Long, Set<Long>>> POSITIONS_BY_CHUNK = new EnumMap<>(SiftLandmarkTracker.Kind.class);
@@ -50,7 +49,7 @@ public final class SiftLandmarkTracker {
       return POSITIONS.get(kind).contains(pos.asLong());
    }
 
-   public static void record(SiftLandmarkTracker.Kind kind, BlockPos pos) {
+   public static synchronized void record(SiftLandmarkTracker.Kind kind, BlockPos pos) {
       long packed = pos.asLong();
       if (POSITIONS.get(kind).add(packed)) {
          index(kind, packed);
@@ -58,7 +57,7 @@ public final class SiftLandmarkTracker {
       }
    }
 
-   public static void forget(SiftLandmarkTracker.Kind kind, BlockPos pos) {
+   public static synchronized void forget(SiftLandmarkTracker.Kind kind, BlockPos pos) {
       long packed = pos.asLong();
       if (POSITIONS.get(kind).remove(packed)) {
          unindex(kind, packed);
@@ -393,7 +392,7 @@ public final class SiftLandmarkTracker {
       return dx * dx + dz * dz;
    }
 
-   public static void tick(MinecraftServer server) {
+   public static synchronized void tick(MinecraftServer server) {
       ensureLoaded(server);
       if (dirty && --saveCooldown <= 0) {
          saveCooldown = 600;
@@ -401,14 +400,14 @@ public final class SiftLandmarkTracker {
       }
    }
 
-   public static void flush(MinecraftServer server) {
+   public static synchronized void flush(MinecraftServer server) {
       ensureLoaded(server);
       if (dirty) {
          writeStorage(server);
       }
    }
 
-   private static void ensureLoaded(MinecraftServer server) {
+   private static synchronized void ensureLoaded(MinecraftServer server) {
       if (!loaded) {
          loaded = true;
          CompoundTag stored = server.getCommandStorage().get(STORAGE_ID);
@@ -455,7 +454,7 @@ public final class SiftLandmarkTracker {
       }
    }
 
-   private static void writeStorage(MinecraftServer server) {
+   private static synchronized void writeStorage(MinecraftServer server) {
       dirty = false;
 
       for (SiftLandmarkTracker.Region region : new ArrayList<>(DIRTY_REGIONS)) {
@@ -489,7 +488,7 @@ public final class SiftLandmarkTracker {
       server.getCommandStorage().set(STORAGE_ID, manifest);
    }
 
-   public static void clearTransientState() {
+   public static synchronized void clearTransientState() {
       for (Set<Long> positions : POSITIONS.values()) {
          positions.clear();
       }

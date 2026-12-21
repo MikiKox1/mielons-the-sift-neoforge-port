@@ -35,7 +35,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder;
-import net.minecraft.world.entity.ai.control.LookControl;
+import net.minecraft.world.entity.ai.control.StandardLookControl;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
@@ -74,7 +74,7 @@ public final class SlabberEntity extends Animal implements GeoEntity {
 
    public SlabberEntity(EntityType<? extends Animal> type, Level level) {
       super(type, level);
-      this.lookControl = new LookControl(this) {
+      this.lookControl = new StandardLookControl(this) {
          @Override
          public void tick() {
             if (this.lookAtCooldown > 0) {

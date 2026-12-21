@@ -16,7 +16,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
@@ -50,9 +49,6 @@ public final class NesterEntity extends Monster implements GeoEntity {
    public static final float WIDTH = 0.95F;
    public static final float HEIGHT = 2.25F;
    public static final float EYE_HEIGHT = 2.06F;
-   private static final int WARNING_TICKS = 32;
-   private static final int RAM_TICKS = 8;
-   private static final int RAM_DAMAGE_TICK = 2;
    private static final EntityDataAccessor<Integer> DATA_ACTION = SynchedEntityData.defineId(NesterEntity.class, EntityDataSerializers.INT);
    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
@@ -300,7 +296,7 @@ public final class NesterEntity extends Monster implements GeoEntity {
             controller.setAnimation(WARNING);
          } else if (this.getDeltaMovement().horizontalDistanceSqr() > 0.001) {
             double speed = Math.sqrt(this.getDeltaMovement().horizontalDistanceSqr());
-            controller.setAnimationSpeed(Mth.clamp(1.0 + speed * 3.0, 1.0, 1.8));
+            controller.setAnimationSpeed(Math.clamp(1.0 + speed * 3.0, 1.0, 1.8));
             controller.setAnimation(WALK);
          } else {
             controller.setAnimation(IDLE);

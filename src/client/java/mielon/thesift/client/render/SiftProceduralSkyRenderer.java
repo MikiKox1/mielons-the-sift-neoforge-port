@@ -1,8 +1,9 @@
 package mielon.thesift.client.render;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.RenderSystem.AutoStorageIndexBuffer;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -11,11 +12,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline.Snippet;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import mielon.thesift.client.compat.SiftShaderCompat;
@@ -24,7 +25,9 @@ import mielon.thesift.world.SiftTides;
 import mielon.thesift.world.ThriveSkyColors;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import org.joml.Matrix4f;
@@ -33,33 +36,20 @@ import org.joml.Matrix4fc;
 import org.joml.Vector4f;
 
 public final class SiftProceduralSkyRenderer {
-   private static final int AZIMUTH_SEGMENTS = 192;
-   private static final int ELEVATION_SEGMENTS = 112;
    private static final int VERTEX_COUNT = 86016;
    private static final float RADIUS = 99.0F;
-   private static final float TAU = (float) (Math.PI * 2);
-   private static final float ART_BOTTOM_DEGREES = -14.0F;
-   private static final float ART_TOP_DEGREES = 90.0F;
-   private static final float DOME_BOTTOM_DEGREES = -90.0F;
-   private static final int BASE_THRIVE = 6;
-   private static final int BASE_DAY = 0;
-   private static final int BASE_NIGHT = 1;
-   private static final int FAR_DAY = 2;
-   private static final int FAR_NIGHT = 3;
-   private static final int NEAR_DAY = 4;
-   private static final int NEAR_NIGHT = 5;
    private static final GpuBuffer[] BUFFERS = new GpuBuffer[8];
-   private static final RenderPipeline SKY_PIPELINE = RenderPipeline.builder(new Snippet[]{RenderPipelines.DEBUG_FILLED_SNIPPET})
+   private static final RenderPipeline SKY_PIPELINE = skyPipeline()
          .withLocation(Identifier.fromNamespaceAndPath("the_sift", "pipeline/procedural_sky"))
-         .withCull(false)
+         .withVertexShader("core/position_color")
+         .withFragmentShader("core/position_color")
          .build();
    private static boolean restoringSky;
-   private static final RenderPipeline RESTORE_PIPELINE = RenderPipeline.builder(new Snippet[]{RenderPipelines.DEBUG_FILLED_SNIPPET})
+   private static final RenderPipeline RESTORE_PIPELINE = skyPipeline()
          .withLocation(Identifier.fromNamespaceAndPath("the_sift", "pipeline/restore_tide_sky"))
          .withVertexShader(Identifier.fromNamespaceAndPath("the_sift", "core/restore_tide_sky"))
          .withFragmentShader(Identifier.fromNamespaceAndPath("the_sift", "core/restore_tide_sky"))
          .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-         .withCull(false)
          .build();
    private static final float[][] DAY_PALETTE = new float[][]{
       {1.0F, 0.61F, 0.76F}, {0.3F, 0.94F, 0.97F}, {0.52F, 1.0F, 0.8F}, {0.91F, 0.73F, 1.0F}, {1.0F, 0.82F, 0.64F}
@@ -78,30 +68,11 @@ public final class SiftProceduralSkyRenderer {
          prepareBuffers(indices);
          restoringSky = true;
 
-         try {
-            RenderPass pass = RenderSystem.getDevice()
-               .createCommandEncoder()
-               .createRenderPass(
-                  () -> "The Sift tide sky after shaders", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty()
-               );
-
-            try {
-               render(poses, client.level, pass, indices);
-            } catch (Throwable var13) {
-               if (pass != null) {
-                  try {
-                     pass.close();
-                  } catch (Throwable var12) {
-                     var13.addSuppressed(var12);
-                  }
-               }
-
-               throw var13;
-            }
-
-            if (pass != null) {
-               pass.close();
-            }
+         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+            () -> "The Sift tide sky after shaders", RenderPassLayouts.COLOR_DEPTH,
+            target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty()
+         )) {
+            render(poses, client.level, pass, indices);
          } finally {
             restoringSky = false;
          }
@@ -111,14 +82,25 @@ public final class SiftProceduralSkyRenderer {
    private SiftProceduralSkyRenderer() {
    }
 
+   static RenderPipeline.Builder skyPipeline() {
+      // The sky can be drawn into the main target or a color-only fog target.
+      return RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+         .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+         .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+         .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+         .withPrimitiveTopology(PrimitiveTopology.QUADS)
+         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+         .withCull(false);
+   }
+
    public static void registerPipelines(RegisterRenderPipelinesEvent event) {
-      event.registerPipeline(SKY_PIPELINE);
-      event.registerPipeline(RESTORE_PIPELINE);
+      event.registerStaticPipeline(SKY_PIPELINE, RenderPassLayouts.COLOR_ONLY, RenderPassLayouts.COLOR_DEPTH);
+      event.registerStaticPipeline(RESTORE_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
       SiftShaderSkyRenderer.registerPipelines(event);
    }
 
-   // SkyRenderer opens its RenderPass before renderSunMoonAndStars. Both vertex
-   // and sequential index GPU buffers must exist before that pass begins.
+   // SkyRenderer.prepare runs before both the offscreen and the main sky passes.
+   // Allocate vertex and sequential index buffers before either pass opens.
    public static void prepareBuffers(AutoStorageIndexBuffer quadIndices) {
       ensureBuffers();
       quadIndices.getBuffer(PrimitiveTopology.QUADS.indexCount(VERTEX_COUNT));
@@ -144,10 +126,10 @@ public final class SiftProceduralSkyRenderer {
       transforms[3] = transform(poseStack, time * 0.00135F, (float)Math.sin(time * 0.004F) * 0.01F, weather, night * 0.96F);
       transforms[4] = transform(poseStack, -time * 0.00205F, (float)Math.sin(time * 0.0065F + 1.8F) * 0.016F, weather, day * 0.78F);
       transforms[5] = transform(poseStack, -time * 0.00205F, (float)Math.sin(time * 0.0065F + 1.8F) * 0.016F, weather, night * 0.82F);
-      int indexCount = PrimitiveTopology.QUADS.indexCount(86016);
-      GpuBuffer indexBuffer = quadIndices.getBuffer(indexCount);
+      int indexCount = PrimitiveTopology.QUADS.indexCount(VERTEX_COUNT);
+      GpuBuffer indexBuffer = quadIndices.getBuffer();
       pass.setPipeline(
-         RenderSystem.getCompiledPipeline(restoringSky ? RESTORE_PIPELINE : (SiftShaderCompat.isShaderPackInUse() ? SKY_PIPELINE : RenderPipelines.DEBUG_QUADS))
+         RenderSystem.getCompiledPipeline(restoringSky ? RESTORE_PIPELINE : SKY_PIPELINE, pass.activeSubpass())
       );
       RenderSystem.bindDefaultUniforms(pass);
       pass.setIndexBuffer(indexBuffer, quadIndices.type());

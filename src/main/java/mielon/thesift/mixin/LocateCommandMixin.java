@@ -3,7 +3,7 @@ package mielon.thesift.mixin;
 import mielon.thesift.world.SiftLocateCommand;
 import mielon.thesift.world.SiftPortalVariants;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.arguments.ResourceOrTagKeyArgument.Result;
+import net.minecraft.commands.arguments.ResourceOrTagArgument.Result;
 import net.minecraft.server.commands.LocateCommand;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,7 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LocateCommand.class)
 public abstract class LocateCommandMixin {
-   @Inject(method = "locateStructure", at = @At("HEAD"), cancellable = true)
+   @Inject(
+      method = "locateStructure(Lnet/minecraft/commands/CommandSourceStack;Lnet/minecraft/commands/arguments/ResourceOrTagArgument$Result;)I",
+      at = @At("HEAD"),
+      cancellable = true
+   )
    private static void theSift$locateDynamicLandmark(CommandSourceStack source, Result<Structure> result, CallbackInfoReturnable<Integer> callback) {
       String id = result.asPrintable();
       String portalBiome = SiftPortalVariants.abandonedLocateBiome(id);
