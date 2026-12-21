@@ -42,12 +42,14 @@ import mielon.thesift.portal.SonorousIgnition;
 import mielon.thesift.sound.ModSounds;
 import mielon.thesift.world.RiftDirectory;
 import mielon.thesift.world.RiftManager;
+import mielon.thesift.world.SiftWorldStorage;
 import mielon.thesift.world.SiftLocateCommand;
 import mielon.thesift.world.SiftPortalStructure;
 import mielon.thesift.world.SiftTeleportManager;
 import mielon.thesift.world.SiftTideResumeMigration;
 import mielon.thesift.world.SiftWeatherCommand;
 import mielon.thesift.world.SiftiteRecoveryManager;
+import mielon.thesift.world.TheSiftDimension;
 import mielon.thesift.worldgen.ModWorldgen;
 import mielon.thesift.worldgen.SiftFeaturePlacementGuard;
 import mielon.thesift.worldgen.SiftLandmarkTracker;
@@ -81,6 +83,7 @@ public final class TheSiftMod {
 
    public TheSiftMod(IEventBus modBus) {
       NeoEvents.bootstrap();
+      NeoForge.EVENT_BUS.addListener(SiftWorldStorage::onEntityLeave);
       NeoForge.EVENT_BUS.addListener(ModFuels::onDefaultDataComponentsBound);
       // Map/loot codecs do not construct blocks and can be queued before events.
       SiftExplorationMaps.initialize();
@@ -162,10 +165,15 @@ public final class TheSiftMod {
 
    private static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
       // The Sift uses natural vanilla Sniffer spawning; NeoForge requires its predicate.
-      event.register(
-         EntityTypes.SNIFFER, SpawnPlacementTypes.ON_GROUND,
-         Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules, Operation.REPLACE
-      );
+      try {
+         event.register(EntityTypes.SNIFFER, SpawnPlacementTypes.ON_GROUND,
+            Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules, Operation.OR);
+      } catch (IllegalStateException alreadyRegistered) {
+         // Preserve existing placement and heightmap; only extend the rule in The Sift.
+         event.register(EntityTypes.SNIFFER, (type, level, reason, pos, random) ->
+            level.getLevel().dimension().equals(TheSiftDimension.LEVEL_KEY)
+               && Mob.checkMobSpawnRules(type, level, reason, pos, random), Operation.OR);
+      }
       event.register(
          ModEntities.ECHO_GOLEM,
          SpawnPlacementTypes.ON_GROUND,

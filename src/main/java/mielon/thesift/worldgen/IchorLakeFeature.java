@@ -24,7 +24,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 
 public final class IchorLakeFeature implements Feature {
    public static final MapCodec<IchorLakeFeature> CODEC = MapCodec.unit(IchorLakeFeature::new);
-   private static final int MAX_SAFE_EXTENT = 24;
 
    public MapCodec<IchorLakeFeature> codec() {
       return CODEC;

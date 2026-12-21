@@ -1,8 +1,6 @@
 package mielon.thesift.world;
 
 public final class SiftTideTransition {
-   private static final int EDGE = 60;
-   private static final int RING = 180;
    private int position;
    private final int targetPosition;
    private final int direction;

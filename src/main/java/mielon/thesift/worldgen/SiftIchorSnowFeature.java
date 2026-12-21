@@ -16,8 +16,6 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 
 public final class SiftIchorSnowFeature implements Feature {
    public static final MapCodec<SiftIchorSnowFeature> CODEC = MapCodec.unit(SiftIchorSnowFeature::new);
-   private static final long SNOW_SALT = 5279142693729160783L;
-   private static final long DETAIL_SALT = 6002822589557593153L;
 
    public MapCodec<SiftIchorSnowFeature> codec() {
       return CODEC;
@@ -77,7 +75,7 @@ public final class SiftIchorSnowFeature implements Feature {
             return false;
          }
 
-         clearUpperSnifferHalf(level, snowPos, above);
+         SiftPlantIntegrity.clearPartner(level, snowPos, above);
          level.setBlock(snowPos, snow, 2);
          BlockState support = level.getBlockState(supportPos);
          if (support.is(ModBlocks.SIFTSLATE_GROWTH) && !support.getValue(SiftslateGrowthBlock.SNOWY)) {
@@ -120,15 +118,6 @@ public final class SiftIchorSnowFeature implements Feature {
          || state.is(Blocks.PITCHER_PLANT);
    }
 
-   private static void clearUpperSnifferHalf(WorldGenLevel level, BlockPos lowerPos, BlockState lowerState) {
-      if (lowerState.is(Blocks.PITCHER_CROP) || lowerState.is(Blocks.PITCHER_PLANT)) {
-         BlockPos upperPos = lowerPos.above();
-         BlockState upperState = level.getBlockState(upperPos);
-         if ((upperState.is(Blocks.PITCHER_CROP) || upperState.is(Blocks.PITCHER_PLANT)) && level.ensureCanWrite(upperPos)) {
-            level.setBlock(upperPos, Blocks.AIR.defaultBlockState(), 2);
-         }
-      }
-   }
 
    private static double valueNoise(long seed, int x, int z, int scale) {
       int cellX = Math.floorDiv(x, scale);

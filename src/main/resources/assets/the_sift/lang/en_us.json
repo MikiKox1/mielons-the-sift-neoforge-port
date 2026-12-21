@@ -135,6 +135,8 @@
   "item.the_sift.sift_rift": "Sift Rift",
   "message.the_sift.rift_no_exit": "The rift could not be opened within a reasonable distance",
   "message.the_sift.rift_no_space": "Not enough space to place the rift",
+  "message.the_sift.rift_wrong_dimension": "Rifts can only be placed in the Overworld or The Sift",
+  "message.the_sift.portal_no_safe_arrival": "No safe portal arrival could be found. Step away from the portal and try again.",
   "message.the_sift.portal_closed": "The portal through which you entered the Sift was closed during your exploration",
   "entity.the_sift.rift": "Sift Rift",
   "entity.the_sift.mini_rift": "Mini Rift",

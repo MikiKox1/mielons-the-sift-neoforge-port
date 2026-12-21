@@ -19,7 +19,6 @@ import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 public final class SiftIchorTerracesFeature implements Feature {
-   private static final int RAVINE_WATER_Y = 44;
    public static final MapCodec<SiftIchorTerracesFeature> CODEC = MapCodec.unit(SiftIchorTerracesFeature::new);
 
    public MapCodec<SiftIchorTerracesFeature> codec() {

@@ -56,6 +56,7 @@ public final class SiftShaderSkyRenderer {
    private static GpuSampler sampler;
    private static AutoStorageIndexBuffer preparedIndices;
    private static ClientLevel queuedLevel;
+   private static boolean warnedMissingFinalHook;
    private static String queuedPack = "";
    private static final Matrix4f QUEUED_POSE = new Matrix4f();
    private static final Matrix4f QUEUED_MODELVIEW = new Matrix4f();
@@ -94,6 +95,12 @@ public final class SiftShaderSkyRenderer {
 
    /** Called at SkyRenderer HEAD, before its RenderPearl pass is opened. */
    public static void prepare(AutoStorageIndexBuffer indices) {
+      // The LevelRenderer tail can run before Iris; check an unconsumed previous frame instead.
+      if (!warnedMissingFinalHook && queuedLevel != null && queuedLevel == Minecraft.getInstance().level
+         && isManagedPack() && queuedPack.equals(SiftShaderCompat.currentPackName())) {
+         warnedMissingFinalHook = true;
+         TheSiftMod.LOGGER.warn("The Sift sky was not consumed by Iris final rendering; check Iris compatibility.");
+      }
       queuedLevel = null;
       queuedPack = "";
       if (!isManagedPack() || !SiftSkyShaderCompat.restoreSky()) return;

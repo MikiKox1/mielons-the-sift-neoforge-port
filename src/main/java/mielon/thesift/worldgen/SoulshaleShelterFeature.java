@@ -38,7 +38,6 @@ public final class SoulshaleShelterFeature implements Feature {
    public static final long SALT = 7670146607783890456L;
    public static final int MIN_SEPARATION = 96;
    private static final int[] DOOR_Z = new int[]{4, 3, 5, 4, 3, 5, 4, 3, 5, 4, 3, 5};
-   private static final int MAX_BURIAL = 3;
 
    public MapCodec<SoulshaleShelterFeature> codec() {
       return CODEC;

@@ -14,7 +14,6 @@ import net.minecraft.world.phys.AABB;
 
 public final class SiftEchoGolemSpawner {
    private static final int CHECK_INTERVAL = 80;
-   private static final double MINIMUM_SPACING = 165.0;
    private static int checkCooldown;
    private static long nextNaturalSpawnTick;
 

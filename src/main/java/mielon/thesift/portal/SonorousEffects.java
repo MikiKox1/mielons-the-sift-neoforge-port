@@ -6,10 +6,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 
 public final class SonorousEffects {
-   private static final int BURST_PARTICLE_COUNT = 3;
-   private static final double SPREAD_HORIZONTAL = 0.9;
-   private static final double HEIGHT_BASE = 1.1;
-   private static final double HEIGHT_RANDOM = 0.4;
    private static final double THE_SIFT_NOTE_MARKER = 100.0;
 
    private SonorousEffects() {

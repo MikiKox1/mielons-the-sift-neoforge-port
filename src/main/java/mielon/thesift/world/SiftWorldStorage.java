@@ -1,5 +1,6 @@
 package mielon.thesift.world;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import mielon.thesift.block.SiftPortalBlock;
@@ -7,17 +8,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 public final class SiftWorldStorage extends SavedData {
-   private static final String DIMENSION_STATE = "dimension_state";
    private static final String RETURN_POINTS = "return_points";
    private static final String MAIN_PORTAL_ENTRANCES = "main_portal_entrances";
    private static final String PORTAL_GUARDS = "portal_guards";
    private static final String RIFT_ROUTES = "rift_routes";
-   private static final String FIRST_SIFT_ENTRIES = "first_sift_entries";
    private static final SavedDataType<SiftWorldStorage> TYPE = new SavedDataType<>(
       Identifier.fromNamespaceAndPath("the_sift", "world_state"),
       SiftWorldStorage::new,
@@ -155,8 +157,7 @@ public final class SiftWorldStorage extends SavedData {
    public static void clearReturnPoint(MinecraftServer server, UUID entityId) {
       SiftWorldStorage data = data(server);
       data.preserveMainPortalEntrance(server, entityId);
-      data.removeEntry(RETURN_POINTS, entityId);
-      clearLegacyIfPresent(server, "return/" + entityId);
+      data.consumeEntry(server, RETURN_POINTS, entityId, "return/" + entityId);
    }
 
    private void preserveMainPortalEntrance(MinecraftServer server, UUID entityId) {
@@ -188,8 +189,7 @@ public final class SiftWorldStorage extends SavedData {
    }
 
    public static void clearPortalExitRequired(MinecraftServer server, UUID entityId) {
-      data(server).removeEntry("portal_guards", entityId);
-      clearLegacyIfPresent(server, "portal_guard/" + entityId);
+      data(server).consumeEntry(server, PORTAL_GUARDS, entityId, "portal_guard/" + entityId);
    }
 
    public static void markRiftEntry(Entity entity) {
@@ -221,8 +221,7 @@ public final class SiftWorldStorage extends SavedData {
          return Optional.of(new BlockPos(tag.getIntOr("x", 0), tag.getIntOr("y", 80), tag.getIntOr("z", 0)));
       }
 
-      data.removeEntry("rift_routes", entityId);
-      clearLegacyIfPresent(server, "rift_route/" + entityId);
+      data.consumeEntry(server, RIFT_ROUTES, entityId, "rift_route/" + entityId);
       return Optional.empty();
    }
 
@@ -236,7 +235,6 @@ public final class SiftWorldStorage extends SavedData {
             CompoundTag migrated = legacy.copy();
             this.root.put("dimension_state", migrated);
             this.setDirty();
-            clearLegacyIfPresent(server, "dimension_state");
             return migrated;
          } else {
             return new CompoundTag();
@@ -250,7 +248,8 @@ public final class SiftWorldStorage extends SavedData {
       if (section.isPresent()) {
          Optional<CompoundTag> current = section.get().getCompound(key);
          if (current.isPresent()) {
-            return current;
+            // An empty entry is a durable consumption marker for a legacy record.
+            return current.filter(tag -> !tag.isEmpty());
          }
       }
 
@@ -260,7 +259,6 @@ public final class SiftWorldStorage extends SavedData {
       }
 
       this.putEntry(sectionName, entityId, legacy);
-      clearLegacyIfPresent(server, legacyPath);
       return Optional.of(legacy);
    }
 
@@ -298,11 +296,50 @@ public final class SiftWorldStorage extends SavedData {
       return created;
    }
 
-   private static void clearLegacyIfPresent(MinecraftServer server, String path) {
-      Identifier id = legacyId(path);
-      if (!server.getCommandStorage().get(id).isEmpty()) {
-         server.getCommandStorage().set(id, new CompoundTag());
+   // CommandStorage is a separate save file. Leave the old record intact;
+   // an empty entry in the new file atomically records consumption.
+   private void consumeEntry(MinecraftServer server, String sectionName, UUID entityId, String legacyPath) {
+      if (!server.getCommandStorage().get(legacyId(legacyPath)).isEmpty()) {
+         if (this.root.getCompound(sectionName).flatMap(entries -> entries.getCompound(entityId.toString()))
+            .filter(CompoundTag::isEmpty).isEmpty()) {
+            this.putEntry(sectionName, entityId, new CompoundTag());
+         }
+      } else {
+         this.removeEntry(sectionName, entityId);
       }
+   }
+
+   public static void pruneExpiredRoutes(MinecraftServer server, long now) {
+      SiftWorldStorage data = data(server);
+      data.root.getCompound(RIFT_ROUTES).ifPresent(routes -> {
+         for (String key : List.copyOf(routes.keySet())) {
+            CompoundTag route = routes.getCompoundOrEmpty(key);
+            if (!route.isEmpty() && route.getLongOr("expires", 0L) <= now) {
+               UUID entityId;
+               try {
+                  entityId = UUID.fromString(key);
+               } catch (IllegalArgumentException ignored) {
+                  continue;
+               }
+               data.consumeEntry(server, RIFT_ROUTES, entityId, "rift_route/" + entityId);
+            }
+         }
+      });
+   }
+
+   public static void onEntityLeave(EntityLeaveLevelEvent event) {
+      Entity entity = event.getEntity();
+      // Chunk unload or dimension change is not destruction; retain all player tickets.
+      if (!(event.getLevel() instanceof ServerLevel level) || entity instanceof Player
+         || entity.getRemovalReason() == null || !entity.getRemovalReason().shouldDestroy()) return;
+
+      MinecraftServer server = level.getServer();
+      SiftWorldStorage data = data(server);
+      UUID id = entity.getUUID();
+      data.consumeEntry(server, RETURN_POINTS, id, "return/" + id);
+      data.removeEntry(MAIN_PORTAL_ENTRANCES, id);
+      data.consumeEntry(server, PORTAL_GUARDS, id, "portal_guard/" + id);
+      data.consumeEntry(server, RIFT_ROUTES, id, "rift_route/" + id);
    }
 
    private static Identifier legacyId(String path) {
@@ -319,7 +356,9 @@ public final class SiftWorldStorage extends SavedData {
 
    static void markPortalCoralBlended(MinecraftServer server) {
       SiftWorldStorage data = data(server);
-      data.getOrMigrateDimensionState(server).putBoolean("portal_coral_blended", true);
+      CompoundTag state = data.getOrMigrateDimensionState(server);
+      state.putBoolean("portal_coral_blended", true);
+      data.root.put("dimension_state", state);
       data.setDirty();
    }
 }

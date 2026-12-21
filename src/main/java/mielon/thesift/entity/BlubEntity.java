@@ -77,13 +77,6 @@ public final class BlubEntity extends TamableAnimal implements GeoEntity {
    public static final float WIDTH = 0.665F;
    public static final float HEIGHT = 0.875F;
    public static final float EYE_HEIGHT = 0.4375F;
-   private static final double PACK_ALERT_RANGE = 16.0;
-   private static final int PACK_ANGER_TICKS = 600;
-   private static final int FLAPPING_TICKS = 20;
-   private static final int MAX_TOWER_SIZE = 5;
-   private static final double TOWER_STEP_HEIGHT = 0.546875;
-   private static final String BODY_CONTROLLER = "body";
-   private static final String HAPPY_TRIGGER = "happy";
    private static final EntityDataAccessor<Boolean> DATA_FLAPPING = SynchedEntityData.defineId(BlubEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Boolean> DATA_SITTING = SynchedEntityData.defineId(BlubEntity.class, EntityDataSerializers.BOOLEAN);
    private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(BlubEntity.class, EntityDataSerializers.INT);

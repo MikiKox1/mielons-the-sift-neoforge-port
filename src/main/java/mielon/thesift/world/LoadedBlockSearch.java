@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import mielon.thesift.TheSiftMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,12 +37,14 @@ public final class LoadedBlockSearch {
                      for (int y = Math.max(minY, baseY); y <= Math.min(maxY, baseY + 15); y++) {
                         for (int x = Math.max(origin.getX() - radius, cx * 16); x <= Math.min(origin.getX() + radius, cx * 16 + 15); x++) {
                            for (int z = Math.max(origin.getZ() - radius, cz * 16); z <= Math.min(origin.getZ() + radius, cz * 16 + 15); z++) {
-                              if (++reads > 131072) {
+                              if (++reads > MAX_BLOCK_READS) {
+                                 TheSiftMod.LOGGER.debug("Loaded block search at {} (radius {}) exceeded the block-read budget {}", origin, radius, MAX_BLOCK_READS);
                                  return Optional.empty();
                               }
 
                               if (predicate.test(section.getBlockState(x & 15, y & 15, z & 15))) {
-                                 if (result.size() == 4096) {
+                                 if (result.size() == MAX_RESULTS) {
+                                    TheSiftMod.LOGGER.debug("Loaded block search at {} (radius {}) exceeded the result budget {}", origin, radius, MAX_RESULTS);
                                     return Optional.empty();
                                  }
 

@@ -13,81 +13,84 @@
       "modifier": "append"
     },
     "minecraft:gameplay/natural_mob_spawns": {
-      "spawn_costs": {
-        "the_sift:stalker": {
-          "charge": 0.7,
-          "energy_budget": 0.15
+      "modifier": "overlay",
+      "argument": {
+        "spawn_costs": {
+          "the_sift:stalker": {
+            "charge": 0.7,
+            "energy_budget": 0.15
+          },
+          "the_sift:scavenger": {
+            "charge": 0.7,
+            "energy_budget": 0.15
+          }
         },
-        "the_sift:scavenger": {
-          "charge": 0.7,
-          "energy_budget": 0.15
+        "spawns_by_category": {
+          "ambient": [],
+          "axolotls": [],
+          "creature": [
+            {
+              "type": "the_sift:seedling",
+              "weight": 100,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            },
+            {
+              "type": "the_sift:nester",
+              "weight": 100,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            },
+            {
+              "type": "the_sift:pollinator",
+              "weight": 90,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            },
+            {
+              "type": "the_sift:blub",
+              "weight": 28,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            }
+          ],
+          "misc": [],
+          "monster": [
+            {
+              "type": "the_sift:stalker",
+              "weight": 3,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "the_sift:scavenger",
+              "weight": 3,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "underground_water_creature": [],
+          "water_ambient": [],
+          "water_creature": []
         }
-      },
-      "spawns_by_category": {
-        "ambient": [],
-        "axolotls": [],
-        "creature": [
-          {
-            "type": "the_sift:seedling",
-            "weight": 100,
-            "count": {
-              "type": "minecraft:uniform",
-              "min_inclusive": 2,
-              "max_inclusive": 4
-            }
-          },
-          {
-            "type": "the_sift:nester",
-            "weight": 100,
-            "count": {
-              "type": "minecraft:uniform",
-              "min_inclusive": 2,
-              "max_inclusive": 4
-            }
-          },
-          {
-            "type": "the_sift:pollinator",
-            "weight": 90,
-            "count": {
-              "type": "minecraft:uniform",
-              "min_inclusive": 2,
-              "max_inclusive": 4
-            }
-          },
-          {
-            "type": "the_sift:blub",
-            "weight": 28,
-            "count": {
-              "type": "minecraft:uniform",
-              "min_inclusive": 2,
-              "max_inclusive": 4
-            }
-          }
-        ],
-        "misc": [],
-        "monster": [
-          {
-            "type": "the_sift:stalker",
-            "weight": 3,
-            "count": {
-              "type": "minecraft:uniform",
-              "min_inclusive": 1,
-              "max_inclusive": 2
-            }
-          },
-          {
-            "type": "the_sift:scavenger",
-            "weight": 3,
-            "count": {
-              "type": "minecraft:uniform",
-              "min_inclusive": 1,
-              "max_inclusive": 2
-            }
-          }
-        ],
-        "underground_water_creature": [],
-        "water_ambient": [],
-        "water_creature": []
       }
     },
     "minecraft:gameplay/creature_world_gen_spawn_probability": 0.1,

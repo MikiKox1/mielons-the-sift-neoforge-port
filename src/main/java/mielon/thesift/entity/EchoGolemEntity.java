@@ -72,8 +72,6 @@ import net.minecraft.world.phys.HitResult.Type;
 public final class EchoGolemEntity extends AbstractGolem implements GeoEntity {
    private static final Map<Long, UUID> SOUL_RESERVATIONS = new HashMap<>();
    private static final Map<Long, EchoGolemEntity.SoulFailureMemory> SOUL_FAILURE_MEMORY = new HashMap<>();
-   private static final int MAX_NEW_PATHS_PER_SERVER_TICK = 2;
-   private static final int MAX_CRITICAL_EXIT_PATHS_PER_SERVER_TICK = 1;
    private static long pathBudgetTick = Long.MIN_VALUE;
    private static int pathsUsedThisTick;
    private static int criticalExitPathsUsedThisTick;

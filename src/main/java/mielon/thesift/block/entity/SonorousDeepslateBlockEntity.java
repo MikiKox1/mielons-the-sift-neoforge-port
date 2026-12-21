@@ -26,9 +26,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class SonorousDeepslateBlockEntity extends BlockEntity {
-   private static final int BEAM_GROW_TICKS = 40;
-   private static final int BEAM_SHRINK_TICKS = 40;
-   private static final int AUTOPLAY_TICKS_BETWEEN_NOTES = 15;
    private int beamColor = -1;
    private int growAge = 0;
    private boolean shrinking = false;

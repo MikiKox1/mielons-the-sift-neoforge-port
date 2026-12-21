@@ -1,12 +1,8 @@
 package mielon.thesift.entity;
 
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.TreeSet;
 import java.util.UUID;
-import java.util.WeakHashMap;
-import mielon.thesift.advancement.ModAdvancements;
+import java.util.List;
+import mielon.thesift.world.SiftiteRecoveryManager;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -30,13 +26,9 @@ import net.minecraft.world.phys.Vec3;
 public final class SiftiteReturnEntity extends Entity implements ItemSupplier {
    private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(SiftiteReturnEntity.class, EntityDataSerializers.ITEM_STACK);
    private UUID ownerId;
+   private UUID recoveryId;
+   private boolean managed;
    private long deliveryOrder;
-   private static final Map<ServerLevel, SiftiteReturnEntity.DeliveryIndex> DELIVERIES = new WeakHashMap<>();
-
-   public static void clearDeliveryIndex() {
-      DELIVERIES.clear();
-   }
-
    @Override
    protected InterpolationHandler createInterpolationHandler() {
       return LinearInterpolationHandler.create(this, 3);
@@ -54,10 +46,16 @@ public final class SiftiteReturnEntity extends Entity implements ItemSupplier {
       builder.define(DATA_ITEM, ItemStack.EMPTY);
    }
 
-   public void configure(UUID ownerId, ItemStack stack, long deliveryOrder) {
+   public void configureManaged(UUID ownerId, UUID recoveryId, ItemStack stack) {
       this.ownerId = ownerId;
-      this.deliveryOrder = deliveryOrder;
+      this.recoveryId = recoveryId;
+      this.managed = true;
       this.entityData.set(DATA_ITEM, stack.copy());
+   }
+
+   @Override
+   public boolean shouldBeSaved() {
+      return !this.managed && super.shouldBeSaved();
    }
 
    @Override
@@ -71,96 +69,56 @@ public final class SiftiteReturnEntity extends Entity implements ItemSupplier {
       this.noPhysics = true;
       if (this.level() instanceof ServerLevel level) {
          ServerPlayer owner = this.ownerId == null ? null : level.getServer().getPlayerList().getPlayer(this.ownerId);
-         if (owner != null && owner.isAlive()) {
-            if (owner.level() != level) {
-               ServerLevel destination = owner.level();
-               SiftiteReturnEntity moved = new SiftiteReturnEntity(ModEntities.SIFTITE_RETURN, destination);
-               moved.configure(this.ownerId, this.getItem(), this.deliveryOrder);
-               moved.setPos(owner.position().add(0.0, 0.75, 0.0));
-               if (destination.addFreshEntity(moved)) {
-                  this.entityData.set(DATA_ITEM, ItemStack.EMPTY);
-                  this.discard();
-               }
-            } else {
-               Vec3 center = owner.position().add(0.0, owner.getBbHeight() * 0.62, 0.0);
-               boolean waitingForEarlierItem = this.hasEarlierDelivery(level);
-               ItemStack remaining = this.getItem().copy();
-               if (!waitingForEarlierItem && this.distanceToSqr(center) <= 0.42250000000000004) {
-                  int countBeforeDelivery = remaining.getCount();
-                  owner.getInventory().add(remaining);
-                  if (remaining.getCount() < countBeforeDelivery) {
-                     ModAdvancements.award(owner, "the_sift/keep_inventory");
-                  }
-
-                  if (remaining.isEmpty()) {
-                     this.discard();
-                     return;
-                  }
-
-                  if (remaining.getCount() != this.getItem().getCount()) {
-                     this.entityData.set(DATA_ITEM, remaining);
-                  }
-               }
-
-               boolean inventoryFull = waitingForEarlierItem || !canFitAny(owner, this.getItem());
-               Vec3 destination;
-               if (inventoryFull) {
-                  double angle = this.tickCount * 0.17 + (this.getId() & 15) * 0.39;
-                  destination = center.add(Math.cos(angle) * 1.65, 0.35 + Math.sin(angle * 1.7) * 0.35, Math.sin(angle) * 1.65);
-               } else {
-                  destination = center;
-               }
-
-               Vec3 delta = destination.subtract(this.position());
-               Vec3 desired = delta.scale(inventoryFull ? 0.3 : 0.38);
-               Vec3 velocity = this.getDeltaMovement().scale(0.65).add(desired.scale(0.35));
-               double maxSpeed = inventoryFull ? 0.45 : 1.25;
-               if (velocity.lengthSqr() > maxSpeed * maxSpeed) {
-                  velocity = velocity.normalize().scale(maxSpeed);
-               }
-
-               this.setDeltaMovement(velocity);
-               this.move(MoverType.SELF, velocity);
-               if ((this.tickCount & 1) == 0) {
-                  level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 1, 0.03, 0.03, 0.03, 0.005);
-               }
+         if (!this.managed) {
+            if (owner != null && owner.isAlive() && SiftiteRecoveryManager.importLegacy(owner, this.getUUID(), List.of(this.getItem()))) {
+               this.entityData.set(DATA_ITEM, ItemStack.EMPTY);
+               this.discard();
             }
-         } else {
             this.setDeltaMovement(Vec3.ZERO);
+            return;
+         }
+         if (owner == null || !owner.isAlive() || owner.level() != level || !SiftiteRecoveryManager.isCurrentItem(owner, this.recoveryId, this)) {
+            this.discard();
+            return;
+         }
+         Vec3 center = owner.position().add(0.0, owner.getBbHeight() * 0.62, 0.0);
+         boolean waitingForEarlierItem = !SiftiteRecoveryManager.isFirst(owner, this.recoveryId);
+         if (!waitingForEarlierItem && this.distanceToSqr(center) <= 0.42250000000000004) {
+            ItemStack remaining = SiftiteRecoveryManager.deliver(owner, this.recoveryId, this);
+            if (remaining.isEmpty()) {
+               this.discard();
+               return;
+            }
+            if (remaining.getCount() != this.getItem().getCount()) {
+               this.entityData.set(DATA_ITEM, remaining);
+            }
+         }
+
+         boolean inventoryFull = waitingForEarlierItem || !canFitAny(owner, this.getItem());
+         Vec3 destination;
+         if (inventoryFull) {
+            double angle = this.tickCount * 0.17 + (this.getId() & 15) * 0.39;
+            destination = center.add(Math.cos(angle) * 1.65, 0.35 + Math.sin(angle * 1.7) * 0.35, Math.sin(angle) * 1.65);
+         } else {
+            destination = center;
+         }
+
+         Vec3 delta = destination.subtract(this.position());
+         Vec3 desired = delta.scale(inventoryFull ? 0.3 : 0.38);
+         Vec3 velocity = this.getDeltaMovement().scale(0.65).add(desired.scale(0.35));
+         double maxSpeed = inventoryFull ? 0.45 : 1.25;
+         if (velocity.lengthSqr() > maxSpeed * maxSpeed) {
+            velocity = velocity.normalize().scale(maxSpeed);
+         }
+
+         this.setDeltaMovement(velocity);
+         this.move(MoverType.SELF, velocity);
+         if ((this.tickCount & 1) == 0) {
+            level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY(), this.getZ(), 1, 0.03, 0.03, 0.03, 0.005);
          }
       } else {
          this.getInterpolation().interpolate();
       }
-   }
-
-   private boolean hasEarlierDelivery(ServerLevel level) {
-      SiftiteReturnEntity.DeliveryIndex index = DELIVERIES.get(level);
-      if (index == null || index.tick != level.getGameTime()) {
-         index = new SiftiteReturnEntity.DeliveryIndex();
-         index.tick = level.getGameTime();
-
-         for (Entity entity : level.getAllEntities()) {
-            if (entity instanceof SiftiteReturnEntity item && item.ownerId != null && !item.isRemoved()) {
-               index.owners
-                  .computeIfAbsent(
-                     item.ownerId, k -> new TreeSet<>(Comparator.<SiftiteReturnEntity>comparingLong(e -> e.deliveryOrder).thenComparingInt(Entity::getId))
-                  )
-                  .add(item);
-            }
-         }
-
-         DELIVERIES.put(level, index);
-      }
-
-      TreeSet<SiftiteReturnEntity> items = index.owners
-         .computeIfAbsent(this.ownerId, k -> new TreeSet<>(Comparator.<SiftiteReturnEntity>comparingLong(e -> e.deliveryOrder).thenComparingInt(Entity::getId)));
-      items.add(this);
-
-      while (!items.isEmpty() && (items.first().isRemoved() || items.first().getItem().isEmpty())) {
-         items.pollFirst();
-      }
-
-      return !items.isEmpty() && items.first().deliveryOrder < this.deliveryOrder;
    }
 
    private static boolean canFitAny(ServerPlayer player, ItemStack incoming) {
@@ -181,6 +139,8 @@ public final class SiftiteReturnEntity extends Entity implements ItemSupplier {
    @Override
    protected void readAdditionalSaveData(ValueInput input) {
       this.ownerId = parseUuid(input.getStringOr("Owner", ""));
+      this.managed = input.getBooleanOr("Managed", false);
+      this.recoveryId = parseUuid(input.getStringOr("RecoveryId", ""));
       this.deliveryOrder = input.getLongOr("DeliveryOrder", 0L);
       input.read("Item", ItemStack.CODEC).ifPresent(stack -> this.entityData.set(DATA_ITEM, stack));
    }
@@ -191,6 +151,8 @@ public final class SiftiteReturnEntity extends Entity implements ItemSupplier {
          output.putString("Owner", this.ownerId.toString());
       }
 
+      output.putBoolean("Managed", this.managed);
+      if (this.recoveryId != null) output.putString("RecoveryId", this.recoveryId.toString());
       output.putLong("DeliveryOrder", this.deliveryOrder);
       if (!this.getItem().isEmpty()) {
          output.store("Item", ItemStack.CODEC, this.getItem());
@@ -250,8 +212,4 @@ public final class SiftiteReturnEntity extends Entity implements ItemSupplier {
       return true;
    }
 
-   private static final class DeliveryIndex {
-      long tick;
-      final Map<UUID, TreeSet<SiftiteReturnEntity>> owners = new HashMap<>();
-   }
 }

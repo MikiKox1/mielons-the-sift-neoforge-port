@@ -26,9 +26,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 public final class AbandonedMainPortalFeature implements Feature {
    public static final MapCodec<AbandonedMainPortalFeature> CODEC = MapCodec.unit(AbandonedMainPortalFeature::new);
-   private static final int MAX_RELIEF = 18;
    private static final int FOUNDATION_BLEND_RADIUS = 12;
-   private static final int MAX_EARTHWORK = 8;
 
    public MapCodec<AbandonedMainPortalFeature> codec() {
       return CODEC;
