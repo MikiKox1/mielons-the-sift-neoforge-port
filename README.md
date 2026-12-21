@@ -71,4 +71,4 @@ Mielon created the original mod and assets. The unofficial NeoForge port is main
 
 Original mod: [CurseForge](https://www.curseforge.com/minecraft/mc-mods/mielons-the-sift) · [Modrinth](https://modrinth.com/mod/mielons-the-sift) · [Earlier source snapshot](https://github.com/Arta48/Mielons-The-Sift).
 
-Rafacraft contributed Argentine Spanish localization. See [LICENSE](LICENSE) and [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md) for contributor credits.
+See [LICENSE](LICENSE) and [SOURCE_PROVENANCE.md](SOURCE_PROVENANCE.md) for contributor credits.
