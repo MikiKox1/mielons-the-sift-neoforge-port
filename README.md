@@ -29,7 +29,7 @@ MC 26.4.1 requires a compatible NeoForge beta loader. Install GeckoLib 5.x for y
 
 1. Play a Goat Horn in the center of an Ancient City to awaken a Singer and eight Sonorous Deepslate blocks.
 2. Place a Note Block on each awakened block and tune it by right-clicking.
-3. Left-click the Note Blocks in sequence: **0 → 2 → 6 → 5 → 4 → 1 → 3 → 7**.
+3. Left-click the Note Blocks in sequence: **1 → 3 → 7 → 6 → 5 → 2 → 4 → 8** (count the notes from 1 to 8).
 
 The correct melody opens the Reinforced Deepslate portal. The Sift uses 1:1 Overworld coordinates. Rifts stay open for five minutes and transport players, mobs, vehicles, items and projectiles. Ancient City portals and paired Rifts retain their own return routes.
 
