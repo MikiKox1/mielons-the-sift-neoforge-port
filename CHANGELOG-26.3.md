@@ -12,9 +12,9 @@
 
 ## 2.0.5
 
-- Optimized cave generation, vegetation, landmark and biome lookups using reusable buffers, early exits and section filtering. Existing terrain and legacy chunks are unchanged.
-- Improved portal entrance detection and selection of saved emergency Rift anchors. Safe returns, frame matching, vehicle and passenger tickets, and shaders are unchanged.
-- Updated Sculkflower growth on Sculk and Royal Sculk. Growth on Healthy Sculk is unchanged.
+- Optimized cave generation, vegetation, landmark and biome lookups using reusable buffers, early exits and section filtering.
+- Improved portal entrance detection and selection of saved emergency Rift anchors.
+- Updated Sculkflower growth on Sculk and Royal Sculk.
 - Added the Monarch Spawn Egg to Creative and fixed Echo Golem arm pivots.
 - Pigs no longer spawn naturally or during chunk generation in The Sift. Improved Ichorlogged block compatibility with Diagonal Blocks.
 - Added Ukrainian, Hong Kong Chinese and Traditional Chinese (Taiwan), and updated Simplified Chinese and other translations.
@@ -24,11 +24,11 @@
 
 ## 2.0.3
 
-- Fixed large black polygons and stretched magenta/cyan artifacts around the Monarch Echo with Iris. The glow uses Minecraft's translucent emissive pass with shaders; normal Monarch rendering, portals, clouds and other creatures are unchanged.
+- Fixed large black polygons and stretched magenta/cyan artifacts around the Monarch Echo with Iris. The glow uses Minecraft's translucent emissive pass with shaders.
 - Added the advancement “Make it for Bedrock please” for looking at naturally generated bedrock in The Sift. Player-placed blocks are tracked separately.
-- Creative players can now hit an active Rift to close it and remove its exit. Main portal and return routes are unchanged.
+- Creative players can now hit an active Rift to close it and remove its exit.
 - Dyeing a Nuzzle consumes one dye in Survival and none in Creative.
-- Updated the Sifter Cap armor model for NeoForge. Item ID, trims and enchantment glint are unchanged.
+- Updated the Sifter Cap armor model for NeoForge.
 - Improved Nester head rotation and added a yellow tooltip to the Rift item.
 - Updated Russian and Korean, added Simplified Chinese by kulisaiji, and added English and Polish text for the new advancement and tooltip.
 
@@ -38,10 +38,10 @@
 
 - Added smelting and blasting recipes for Siftslate ores, including recipe unlocks. Updated Siftslate Growth materials.
 - Improved high-speed portal crossings, saved return positions and safe underground arrivals, including vehicles and passengers.
-- Improved biome transitions, Abandoned Camp decorations, portal coral and vegetation while preserving version-specific structure formats.
-- Reduced unnecessary chunk access with a bounded LRU cache and reusable terrain lookups. World layout is unchanged.
+- Improved biome transitions, Abandoned Camp decorations, portal coral and vegetation.
+- Reduced unnecessary chunk access with a bounded LRU cache and reusable terrain lookups.
 - Updated portal visuals, Nester attack animation, Blub variants, Monarch sounds and biome music.
-- Kept the eight-layer sky working with Photon and Complementary, including depth-aware rendering and weather-dependent clouds.
+- Updated eight-layer sky rendering for Photon and Complementary, including depth-aware rendering and weather-dependent clouds.
 
 [Release 2.0.2](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.2-mc26.3-neoforge)
 
@@ -68,7 +68,7 @@
 
 ## 1.1.2.1
 
-- Fixed Singer rendering artifacts with Sodium 0.9.3-beta.1 and Iris 1.11.7; the issue was not present with Sodium 0.9.3-alpha.1.
+- Fixed Singer rendering artifacts with Sodium 0.9.3-beta.1 and Iris 1.11.7.
 - Fixed the Sift portal rendering.
 
 [Release 1.1.2.1](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v1.1.2.1-mc26.3-neoforge)
@@ -82,7 +82,6 @@
 - Removed prominent sky bands, rings and triangular artifacts with Complementary.
 - Added Photon final-pass depth-masked sky rendering that preserves terrain, moonlight and clouds.
 - Photon sky textures and GPU buffers are prepared before the render pass.
-- Kept the original animated sky without shaders and retained portal, Rift, Singer lighting, Sonorous beams, Ichor buckets, Charoite and Easy Magic support from 1.1.1.
 
 [Release 1.1.2](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v1.1.2-mc26.3-neoforge)
 
@@ -92,7 +91,7 @@
 - Kept the original `the_sift` ID, ten biomes, structures, creatures, items, Siftite and Charoite progression, Rifts, sounds and advancements.
 - Ported Ichor flow, bucket collection, pickup and waterlogging, Ancient City portal activation and Rift returns.
 - Added Singer lighting and Sonorous beam effects, plant responses to fluids, Echo Golem sounds and the Sift sky.
-- Added optional Easy Magic 26.3.0 support for Charoite enchanting. Vanilla enchanting still works; LambDynamicLights is optional.
+- Added optional Easy Magic 26.3.0 support for Charoite enchanting. LambDynamicLights is optional.
 - Set the minimum NeoForge version to 26.3.0.64-beta with no upper bound.
 
 [Release 1.1.1](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v1.1.1-neoforge.2-community.3-fix.1)

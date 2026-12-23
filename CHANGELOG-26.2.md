@@ -12,9 +12,9 @@
 
 ## 2.0.5
 
-- Optimized cave generation, vegetation, landmark and biome lookups using reusable buffers, early exits and section filtering. Existing terrain and legacy chunks are unchanged.
-- Improved portal entrance detection and selection of saved emergency Rift anchors. Safe returns, frame matching, vehicle and passenger tickets, and shaders are unchanged.
-- Updated Sculkflower growth on Sculk and Royal Sculk. Growth on Healthy Sculk is unchanged.
+- Optimized cave generation, vegetation, landmark and biome lookups using reusable buffers, early exits and section filtering.
+- Improved portal entrance detection and selection of saved emergency Rift anchors.
+- Updated Sculkflower growth on Sculk and Royal Sculk.
 - Added the Monarch Spawn Egg to Creative and fixed Echo Golem arm pivots.
 - Pigs no longer spawn naturally or during chunk generation in The Sift. Improved Ichorlogged block compatibility with Diagonal Blocks.
 - Added Ukrainian, Hong Kong Chinese and Traditional Chinese (Taiwan), and updated Simplified Chinese and other translations.
@@ -24,9 +24,9 @@
 ## 2.0.3
 
 - Added the advancement “Make it for Bedrock please” for looking at naturally generated bedrock in The Sift. Player-placed blocks are tracked separately.
-- Creative players can now hit an active Rift to close it and remove its exit. Main portal and return routes are unchanged.
+- Creative players can now hit an active Rift to close it and remove its exit.
 - Dyeing a Nuzzle consumes one dye in Survival and none in Creative.
-- Updated the Sifter Cap armor model for NeoForge. Item ID, trims and enchantment glint are unchanged.
+- Updated the Sifter Cap armor model for NeoForge.
 - Improved Nester head rotation and added a yellow tooltip to the Rift item.
 - Updated Russian and Korean, added Simplified Chinese by kulisaiji, and added English and Polish text for the new advancement and tooltip.
 
@@ -36,10 +36,10 @@
 
 - Added smelting and blasting recipes for Siftslate ores, including recipe unlocks. Updated Siftslate Growth materials.
 - Improved high-speed portal crossings, saved return positions and safe underground arrivals, including vehicles and passengers.
-- Improved biome transitions, Abandoned Camp decorations, portal coral and vegetation while preserving version-specific structure formats.
-- Reduced unnecessary chunk access with a bounded LRU cache and reusable terrain lookups. World layout is unchanged.
+- Improved biome transitions, Abandoned Camp decorations, portal coral and vegetation.
+- Reduced unnecessary chunk access with a bounded LRU cache and reusable terrain lookups.
 - Updated portal visuals, Nester attack animation, Blub variants, Monarch sounds and biome music.
-- Kept the eight-layer sky working with Photon and Complementary, including depth-aware rendering and weather-dependent clouds.
+- Updated eight-layer sky rendering for Photon and Complementary, including depth-aware rendering and weather-dependent clouds.
 
 [Release 2.0.2](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.2-mc26.2-neoforge)
 
@@ -81,7 +81,7 @@
 - Kept Ancient City portals, Rift returns, Charoite enchanting and anvil restrictions. Adapted willow growth, bonemeal, stripping and composting.
 - The animated six-layer sky uses smooth RGBA gradients and interpolated UVs, including Complementary support.
 - Photon depth-masked sky rendering runs after Iris's final pass and keeps the sky behind terrain.
-- Kept the original sky without shaders and added optional Easy Magic 26.2.0 support.
+- Added optional Easy Magic 26.2.0 support.
 
 [Release 1.1.2](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v1.1.2-mc26.2-neoforge)
 
