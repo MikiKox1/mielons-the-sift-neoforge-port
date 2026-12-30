@@ -34,7 +34,6 @@
     "IchorSoulEntityMixin",
     "SiftAtmosphericFogMixin",
     "ScavengerProjectileSoundMixin",
-    "WillowFoliageColorsMixin",
     "SiftMapTextureMixin",
     "MonarchProjectileSoundMixin",
     "MonarchBossBarMixin",
