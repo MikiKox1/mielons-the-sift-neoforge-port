@@ -8,7 +8,7 @@
 
 ## Source
 
-The port follows Mielon's published builds. The earlier public source snapshot predates 2.0.2. Java and platform code for the newer versions were reconstructed from released artifacts and adapted to the target Minecraft and NeoForge APIs, using the official Fabric builds and the NeoForge 1.21.1 build as references. The 2.0.6 port incorporates the published 2.0.4–2.0.6 changes. MC 26.4.1 is adapted from the official Fabric 2.0.6 MC26.3 release; no original 26.4.1 release existed at preparation. The port maintains its independent Rift routing, rendering and compatibility fixes. This is not Mielon's original development repository.
+The port follows Mielon's published builds. The earlier public source snapshot predates 2.0.2. Java and platform code for the newer versions were reconstructed from released artifacts and adapted to the target Minecraft and NeoForge APIs, using the official Fabric builds and the NeoForge 1.21.1 build as references. The 2.0.8 port incorporates the published 2.0.7 and 2.0.8 changes on all four Minecraft targets, using the corresponding official Fabric builds. The port maintains its independent Rift routing, rendering and compatibility fixes. This is not Mielon's original development repository.
 
 ## Contributors
 
