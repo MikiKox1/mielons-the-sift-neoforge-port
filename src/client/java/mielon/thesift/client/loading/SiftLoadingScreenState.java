@@ -39,6 +39,10 @@ public final class SiftLoadingScreenState {
       return sourceDimension;
    }
 
+   static int animationFrame() {
+      return active ? (int)((System.nanoTime() - startedAtNanos) / 16666667L) : 0;
+   }
+
    public static boolean isOlderThanSeconds(double seconds) {
       return active && System.nanoTime() - startedAtNanos > seconds * 1.0E9;
    }

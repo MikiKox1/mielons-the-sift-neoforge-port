@@ -102,8 +102,12 @@ public final class SiftShaderCompat {
       return PHOTON_PACK_NAME.matcher(currentPackName()).find();
    }
 
+   public static boolean isEuphoriaShaderPackSelected() {
+      return currentPackName().toLowerCase(java.util.Locale.ROOT).contains("euphoria");
+   }
+
    public static boolean isComplementaryShaderPackSelected() {
-      return COMPLEMENTARY_PACK_NAME.matcher(currentPackName()).find();
+      return !isEuphoriaShaderPackSelected() && COMPLEMENTARY_PACK_NAME.matcher(currentPackName()).find();
    }
 
    private static Object enumValue(Class<?> enumClass, String name) {

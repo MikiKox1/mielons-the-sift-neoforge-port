@@ -3,6 +3,7 @@
   "package": "mielon.thesift.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AncientCityTemplateMixin",
     "MapColorInvoker",
     "LootTablePoolsAccessor",
     "LootPoolEntriesAccessor",

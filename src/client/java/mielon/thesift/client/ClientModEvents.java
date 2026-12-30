@@ -3,6 +3,11 @@ package mielon.thesift.client;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import mielon.thesift.TheSiftMod;
+import java.util.List;
+import mielon.thesift.block.ModBlocks;
+import mielon.thesift.client.render.WillowFoliageTint;
+import net.minecraft.client.color.block.BlockTintSources;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import mielon.thesift.client.armor.SifterCapRenderer;
 import mielon.thesift.client.loading.SiftLoadingBackgroundRenderer;
 import mielon.thesift.client.render.IchorFluidRendering;
@@ -33,6 +38,12 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 @EventBusSubscriber(modid = TheSiftMod.MOD_ID, value = Dist.CLIENT)
 public final class ClientModEvents {
    private ClientModEvents() {
+   }
+
+   @SubscribeEvent
+   private static void registerWillowFoliage(RegisterColorHandlersEvent.BlockTintSources event) {
+      event.register(List.of(BlockTintSources.constant(-1), new WillowFoliageTint()),
+         ModBlocks.OVERGROWN_WILLOW_FOLIAGE, ModBlocks.ASH_WILLOW_FOLIAGE);
    }
 
    // RenderPearl pipelines and their OIT stages must enter the 26.3 registry
