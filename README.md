@@ -1,4 +1,4 @@
-# Mielon's The Sift 2.0.6 — NeoForge (Unofficial Port)
+# Mielon's The Sift 2.0.8 — NeoForge (Unofficial Port)
 
 Explore The Sift, a dimension of Ichor, ancient ruins and strange creatures. The port uses the original `the_sift` mod ID.
 
@@ -8,10 +8,10 @@ Explore The Sift, a dimension of Ichor, ancient ruins and strange creatures. The
 
 | Minecraft | Version | Minimum NeoForge | Java | Minimum GeckoLib | Links |
 | --- | --- | --- | --- | --- | --- |
-| **26.1.2** | **2.0.6** | 26.1.2.100 | 25 | 5.5.2 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.1.2) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.6-mc26.1.2-neoforge) |
-| **26.2** | **2.0.6** | 26.2.0.90 | 25 | 5.5.6 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.2) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.6-mc26.2-neoforge) |
-| **26.3** | **2.0.6** | 26.3.0.64-beta | 25 | 5.5.7 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.3) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.6-mc26.3-neoforge) |
-| **26.4.1** | **2.0.6** | 26.4.1.0-beta | 25 | 5.6 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.4.1) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.6-mc26.4.1-neoforge) |
+| **26.1.2** | **2.0.8** | 26.1.2.100 | 25 | 5.5.2 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.1.2) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.8-mc26.1.2-neoforge) |
+| **26.2** | **2.0.8** | 26.2.0.90 | 25 | 5.5.6 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.2) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.8-mc26.2-neoforge) |
+| **26.3** | **2.0.8** | 26.3.0.64-beta | 25 | 5.5.7 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.3) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.8-mc26.3-neoforge) |
+| **26.4.1** | **2.0.8** | 26.4.1.0-beta | 25 | 5.6 | [Source](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/tree/minecraft/26.4.1) · [Release](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.8-mc26.4.1-neoforge) |
 
 MC 26.4.1 requires a compatible NeoForge beta loader. Install GeckoLib 5.x for your exact Minecraft and NeoForge version. Do not combine this port with the original Fabric mod. Back up your world before upgrading from 1.x.
 

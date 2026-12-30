@@ -39,8 +39,14 @@ public final class LavaIchorMixins {
 
             BlockState ichorState = level.getBlockState(ichorPos);
             if (ichorState.getBlock() instanceof LiquidBlock && IchorWaterlogging.isIchor(ichorState.getFluidState().getType())) {
-               level.setBlock(ichorPos, ModBlocks.SIFTSLATE.defaultBlockState(), 3);
-               level.levelEvent(1501, ichorPos, 0);
+               BlockPos lavaPos = ichorPos.above();
+               if (level.getFluidState(lavaPos).isSource()) {
+                  level.setBlockAndUpdate(lavaPos, Blocks.OBSIDIAN.defaultBlockState());
+                  level.levelEvent(1501, lavaPos, 0);
+               } else {
+                  level.setBlock(ichorPos, ModBlocks.SOULSHALE.defaultBlockState(), 3);
+                  level.levelEvent(1501, ichorPos, 0);
+               }
             }
          }
       }
@@ -51,7 +57,7 @@ public final class LavaIchorMixins {
       @Inject(method = "spreadTo", at = @At("HEAD"), cancellable = true)
       private void theSift$solidifyOnFlow(LevelAccessor level, BlockPos pos, BlockState state, Direction direction, FluidState fluid, CallbackInfo ci) {
          if (direction == Direction.DOWN && state.getBlock() instanceof LiquidBlock && IchorWaterlogging.isIchor(level.getFluidState(pos).getType())) {
-            level.setBlock(pos, ModBlocks.SIFTSLATE.defaultBlockState(), 3);
+            level.setBlock(pos, ModBlocks.SOULSHALE.defaultBlockState(), 3);
             level.levelEvent(1501, pos, 0);
             ci.cancel();
          }

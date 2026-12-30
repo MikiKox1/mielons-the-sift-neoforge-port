@@ -109,7 +109,7 @@ public final class ModFluids {
                }
                return true;
             },
-            lava -> lava.isSource() ? Blocks.OBSIDIAN.defaultBlockState() : ModBlocks.COBBLED_SIFTSLATE.defaultBlockState()
+            lava -> lava.isSource() ? Blocks.OBSIDIAN.defaultBlockState() : ModBlocks.SOULSHALE.defaultBlockState()
          )
       );
    }

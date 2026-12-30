@@ -25,7 +25,7 @@ public final class SiftLoadingBackgroundRenderer {
       if (!SiftLoadingScreenState.isRift()) {
          SiftPixelLoadingBackground.draw(graphics, width, height);
       } else {
-         int clock = (int)(System.nanoTime() / 16666667L) & 16777215;
+         int clock = SiftLoadingScreenState.animationFrame() & 16777215;
          boolean targetSift = !TheSiftDimension.LEVEL_KEY.equals(SiftLoadingScreenState.sourceDimension());
          Identifier texture = RiftRenderTypes.texture(targetSift, 0);
          graphics.blit(RIFT_GUI_PIPELINE, texture, 0, 0, 0.0F, 0.0F, width, height, 320, 320, 320, 320, 0xFF000000 | clock);

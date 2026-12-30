@@ -1,5 +1,16 @@
 # Changelog — Minecraft 26.3 (NeoForge)
 
+## 2.0.8
+
+- Ichor and lava now form obsidian when the lava is a source block, and Soulshale when it is flowing.
+- Updated the noise pattern in Rift and portal shaders and fixed the timing of the Rift loading animation.
+- Fixed overlapping sky effects with Euphoria Patches.
+- Moved willow foliage tinting to NeoForge's native block tint API.
+- Fixed Ancient City center replacement to respect custom datapack overrides.
+- Updated Argentine Spanish and Ukrainian translations.
+
+[Release 2.0.8](https://github.com/MikiKox1/mielons-the-sift-neoforge-port/releases/tag/v2.0.8-mc26.3-neoforge)
+
 ## 2.0.6
 
 - Added Argentine Spanish translations.
