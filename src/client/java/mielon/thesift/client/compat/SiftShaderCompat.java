@@ -79,8 +79,12 @@ public final class SiftShaderCompat {
       return PHOTON_PACK_NAME.matcher(activePackName()).find();
    }
 
+   public static boolean isEuphoriaShaderPackSelected() {
+      return activePackName().toLowerCase(java.util.Locale.ROOT).contains("euphoria");
+   }
+
    public static boolean isComplementaryShaderPackSelected() {
-      return COMPLEMENTARY_PACK_NAME.matcher(activePackName()).find();
+      return !isEuphoriaShaderPackSelected() && COMPLEMENTARY_PACK_NAME.matcher(activePackName()).find();
    }
 
    public static String activeShaderPackName() {

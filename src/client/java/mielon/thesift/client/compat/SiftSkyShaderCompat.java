@@ -30,7 +30,7 @@ public final class SiftSkyShaderCompat {
    public static boolean restoreSky() {
       Minecraft client = Minecraft.getInstance();
       ClientLevel level = client.level;
-      if (level == null || !level.dimension().equals(TheSiftDimension.LEVEL_KEY) || !SiftShaderCompat.isShaderPackInUse()) {
+      if (level == null || !level.dimension().equals(TheSiftDimension.LEVEL_KEY) || (!SiftShaderCompat.isShaderPackInUse() || SiftShaderCompat.isEuphoriaShaderPackSelected())) {
          return false;
       } else if (client.gameRenderer.getMainCamera().getFluidInCamera() != FogType.NONE) {
          return false;

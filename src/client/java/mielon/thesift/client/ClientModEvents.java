@@ -1,6 +1,11 @@
 package mielon.thesift.client;
 
 import mielon.thesift.TheSiftMod;
+import java.util.List;
+import mielon.thesift.block.ModBlocks;
+import mielon.thesift.client.render.WillowFoliageTint;
+import net.minecraft.client.color.block.BlockTintSources;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import mielon.thesift.client.armor.SifterCapClientExtension;
 import mielon.thesift.item.ModItems;
 import mielon.thesift.client.loading.SiftLoadingBackgroundRenderer;
@@ -25,6 +30,12 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 @EventBusSubscriber(modid = TheSiftMod.MOD_ID, value = Dist.CLIENT)
 public final class ClientModEvents {
    private ClientModEvents() {
+   }
+
+   @SubscribeEvent
+   private static void registerWillowFoliage(RegisterColorHandlersEvent.BlockTintSources event) {
+      event.register(List.of(BlockTintSources.constant(-1), new WillowFoliageTint()),
+         ModBlocks.OVERGROWN_WILLOW_FOLIAGE, ModBlocks.ASH_WILLOW_FOLIAGE);
    }
 
    @SubscribeEvent
